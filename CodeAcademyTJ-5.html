@@ -3,443 +3,766 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CodeAcademy TJ</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-:root{
-  --bg:#05080f;--card:#0c1220;--card2:#111827;
-  --b:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.12);
-  --purple:#7c3aed;--p2:#a78bfa;--green:#10b981;--g2:#34d399;
-  --yellow:#f59e0b;--red:#ef4444;
-  --text:#f1f5f9;--muted:#64748b;--m2:#94a3b8;
+<title>coder._tj</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyDGGwXG9FoC3NtjaofMFWXHTR5VgewvdM0",
+  authDomain: "codacademy-c2453.firebaseapp.com",
+  databaseURL: "https://codacademy-c2453-default-rtdb.firebaseio.com",
+  projectId: "codacademy-c2453",
+  storageBucket: "codacademy-c2453.firebasestorage.app",
+  messagingSenderId: "106197963701",
+  appId: "1:106197963701:web:ccd0d4673b9a92e3df3ffc",
+  measurementId: "G-XPEWJN90XN"
+};
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
 }
-body{background:var(--bg);font-family:'Space Mono',monospace;color:var(--text);min-height:100vh;}
-.glow{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(ellipse 70% 50% at 15% 0%,rgba(124,58,237,0.12),transparent 60%),
-             radial-gradient(ellipse 50% 40% at 85% 100%,rgba(16,185,129,0.08),transparent 60%);}
-.app{position:relative;z-index:1;}
-.scr{display:none;min-height:100vh;flex-direction:column;}
+const auth = firebase.auth();
+const db = firebase.database();
+auth.onAuthStateChanged(() => {});
+</script>
+
+<style>
+/* ══════════════════════════════
+   ROOT & RESET
+══════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0b0e14;
+  --card:#1c2128;
+  --card2:#222831;
+  --primary:#6c5ce7;
+  --primary2:#a29bfe;
+  --green:#00b894;
+  --red:#e17055;
+  --yellow:#fdcb6e;
+  --blue:#0984e3;
+  --text:#e8eaf0;
+  --muted:#636e72;
+  --m2:#b2bec3;
+  --border:rgba(255,255,255,0.07);
+  --glass:rgba(28,33,40,0.8);
+}
+body{background:var(--bg);font-family:'Space Mono',monospace;color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* BG GLOW */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 10%,rgba(108,92,231,0.15),transparent 60%),
+    radial-gradient(ellipse 50% 30% at 90% 90%,rgba(9,132,227,0.1),transparent 60%);
+}
+
+/* SCREENS */
+.scr{display:none;min-height:100vh;flex-direction:column;position:relative;z-index:1;}
 .scr.on{display:flex;}
 
-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
-  border-bottom:1px solid var(--b);background:rgba(5,8,15,0.9);backdrop-filter:blur(12px);
-  position:sticky;top:0;z-index:50;}
-.logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
-.logo em{color:var(--g2);font-style:normal;}
-.ava{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--purple),var(--green));
-  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;border:none;color:white;}
+/* LOADING */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.spin{width:44px;height:44px;border:3px solid rgba(108,92,231,0.2);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.logo-txt{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:1px;}
+.logo-txt em{color:var(--primary2);font-style:normal;}
 
-.pg{flex:1;padding:18px 15px 80px;max-width:640px;margin:0 auto;width:100%;}
-.card{background:var(--card);border:1px solid var(--b);border-radius:18px;padding:20px 16px;margin-bottom:12px;}
+/* NAV */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  background:rgba(11,14,20,0.9);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:50;
+}
+.nav-logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;letter-spacing:1px;}
+.nav-logo em{color:var(--primary2);font-style:normal;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.ava{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;
+  cursor:pointer;border:none;color:white;font-family:'Syne',sans-serif;}
+.xp-badge{background:rgba(108,92,231,0.15);border:1px solid rgba(108,92,231,0.3);
+  color:var(--primary2);font-size:11px;padding:5px 12px;border-radius:50px;font-family:'Syne',sans-serif;font-weight:700;}
 
-.inp{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--b2);border-radius:10px;
-  padding:12px 14px;font-family:'Space Mono',monospace;font-size:13px;color:var(--text);
-  outline:none;transition:border 0.2s;margin-bottom:9px;}
-.inp:focus{border-color:var(--p2);}
+/* PAGE */
+.pg{flex:1;padding:16px 14px 88px;max-width:680px;margin:0 auto;width:100%;}
+
+/* GLASS CARD */
+.card{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:18px 16px;
+  margin-bottom:12px;
+  backdrop-filter:blur(12px);
+}
+.card-grad{
+  background:linear-gradient(135deg,rgba(108,92,231,0.15),rgba(9,132,227,0.08));
+  border:1px solid rgba(108,92,231,0.2);
+}
+
+/* CLOCK WIDGET */
+.clock-widget{
+  background:linear-gradient(135deg,rgba(108,92,231,0.2),rgba(9,132,227,0.12));
+  border:1px solid rgba(108,92,231,0.25);
+  border-radius:20px;padding:18px 16px;margin-bottom:14px;
+  backdrop-filter:blur(12px);
+}
+.clock-time{
+  font-family:'Syne',sans-serif;font-size:38px;font-weight:800;
+  background:linear-gradient(135deg,#fff,var(--primary2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;margin-bottom:4px;
+}
+.clock-date{font-size:12px;color:var(--m2);margin-bottom:10px;}
+.clock-lesson{
+  background:rgba(108,92,231,0.15);border:1px solid rgba(108,92,231,0.25);
+  border-radius:10px;padding:8px 12px;font-size:11px;color:var(--primary2);
+}
+
+/* INPUTS */
+.inp{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  border-radius:11px;padding:12px 14px;font-family:'Space Mono',monospace;
+  font-size:13px;color:var(--text);outline:none;transition:border 0.2s;margin-bottom:9px;
+}
+.inp:focus{border-color:var(--primary);}
 textarea.inp{resize:vertical;min-height:70px;line-height:1.6;}
 select.inp{cursor:pointer;}
 .lbl{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;display:block;}
 
+/* BUTTONS */
 .btn{width:100%;padding:13px;border-radius:12px;border:none;font-family:'Syne',sans-serif;
   font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
-.btn-v{background:linear-gradient(135deg,var(--purple),#6d28d9);color:white;}
-.btn-v:active{opacity:0.85;}
-.btn-g{background:linear-gradient(135deg,var(--green),var(--g2));color:#05080f;}
-.btn-g:active{opacity:0.85;}
-.btn-o{background:transparent;border:1px solid var(--b2);color:var(--m2);
-  font-family:'Space Mono',monospace;font-size:12px;padding:11px;border-radius:10px;
-  width:100%;cursor:pointer;margin-top:7px;transition:all 0.2s;}
-.btn-y{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--yellow);
-  font-family:'Space Mono',monospace;font-size:12px;padding:11px;border-radius:10px;
-  width:100%;cursor:pointer;margin-top:7px;}
-.btn-r{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:var(--red);
-  font-family:'Space Mono',monospace;font-size:11px;padding:8px;border-radius:8px;
-  width:100%;cursor:pointer;margin-top:5px;}
-.ic-btn{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
-.ic-r{background:rgba(239,68,68,0.1);color:var(--red);}
-.back{display:flex;align-items:center;gap:7px;color:var(--m2);font-size:12px;
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-p{background:linear-gradient(135deg,var(--primary),#4834d4);color:white;box-shadow:0 4px 20px rgba(108,92,231,0.3);}
+.btn-p:active{transform:scale(0.98);}
+.btn-g{background:linear-gradient(135deg,var(--green),#55efc4);color:#0b0e14;}
+.btn-g:active{transform:scale(0.98);}
+.btn-r{background:rgba(225,112,85,0.12);border:1px solid rgba(225,112,85,0.3);color:var(--red);
+  font-family:'Space Mono',monospace;font-size:11px;padding:9px;border-radius:10px;width:100%;cursor:pointer;margin-top:5px;}
+.btn-o{background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--m2);
+  font-family:'Space Mono',monospace;font-size:12px;padding:11px;border-radius:10px;width:100%;cursor:pointer;margin-top:7px;}
+.btn-y{background:rgba(253,203,110,0.1);border:1px solid rgba(253,203,110,0.3);color:var(--yellow);
+  font-family:'Space Mono',monospace;font-size:12px;padding:11px;border-radius:10px;width:100%;cursor:pointer;margin-top:7px;}
+.ic-btn{width:30px;height:30px;border-radius:8px;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all 0.2s;}
+.ic-r{background:rgba(225,112,85,0.12);color:var(--red);}
+.ic-r:hover{background:rgba(225,112,85,0.25);}
+.back-btn{display:flex;align-items:center;gap:7px;color:var(--m2);font-size:12px;
   cursor:pointer;margin-bottom:16px;border:none;background:none;padding:0;font-family:'Space Mono',monospace;}
 
-.tabs{display:flex;gap:3px;background:rgba(255,255,255,0.03);border-radius:11px;padding:3px;margin-bottom:16px;}
-.tab{flex:1;padding:8px;text-align:center;border-radius:8px;font-size:11px;cursor:pointer;
-  color:var(--muted);font-family:'Syne',sans-serif;font-weight:700;border:none;background:none;}
+/* TABS */
+.tabs{display:flex;gap:3px;background:rgba(255,255,255,0.03);border-radius:12px;padding:3px;margin-bottom:16px;}
+.tab{flex:1;padding:9px 6px;text-align:center;border-radius:9px;font-size:11px;cursor:pointer;
+  color:var(--muted);font-family:'Syne',sans-serif;font-weight:700;border:none;background:none;transition:all 0.2s;}
 .tab.on{background:var(--card2);color:var(--text);}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
-.sbox{background:rgba(255,255,255,0.03);border:1px solid var(--b);border-radius:11px;padding:12px;text-align:center;}
-.sn{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--p2);display:block;}
-.sl{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3;}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.sbox{
+  background:var(--glass);border:1px solid var(--border);border-radius:14px;
+  padding:13px;text-align:center;backdrop-filter:blur(8px);
+}
+.sn{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  background:linear-gradient(135deg,var(--primary2),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;}
+.sl{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.3;}
 
-.ccard{background:var(--card2);border:1px solid var(--b);border-radius:13px;padding:15px;
-  margin-bottom:9px;cursor:pointer;transition:border 0.2s;position:relative;overflow:hidden;}
-.ccard:active{opacity:0.85;}
-.ccard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:13px 0 0 13px;}
-.ch::before{background:#ec4899;}.cc::before{background:#3b82f6;}
-.cj::before{background:#f59e0b;}.cp::before{background:#34d399;}.cn::before{background:#a78bfa;}
-.pw{background:rgba(255,255,255,0.05);border-radius:50px;height:3px;overflow:hidden;margin-top:9px;}
-.pf{height:100%;border-radius:50px;}
+/* XP BAR */
+.xp-bar-wrap{background:rgba(255,255,255,0.05);border-radius:50px;height:4px;overflow:hidden;margin:8px 0 4px;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:50px;transition:width 0.5s;}
 
-.litem{display:flex;align-items:center;gap:11px;padding:11px 13px;
-  background:rgba(255,255,255,0.02);border:1px solid var(--b);border-radius:10px;margin-bottom:7px;cursor:pointer;}
-.lnum{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;
+/* COURSE CARDS */
+.ccard{
+  background:var(--glass);border:1px solid var(--border);border-radius:16px;
+  padding:16px;margin-bottom:10px;cursor:pointer;transition:all 0.2s;
+  position:relative;overflow:hidden;backdrop-filter:blur(8px);
+}
+.ccard:active{transform:scale(0.98);}
+.ccard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:16px 0 0 16px;}
+.ch::before{background:linear-gradient(180deg,#fd79a8,#e84393);}
+.cc::before{background:linear-gradient(180deg,#74b9ff,#0984e3);}
+.cj::before{background:linear-gradient(180deg,#ffeaa7,#fdcb6e);}
+.cp::before{background:linear-gradient(180deg,#55efc4,#00b894);}
+.cn::before{background:linear-gradient(180deg,#a29bfe,#6c5ce7);}
+.pw{background:rgba(255,255,255,0.06);border-radius:50px;height:3px;overflow:hidden;margin-top:10px;}
+.pf{height:100%;border-radius:50px;transition:width 0.5s;}
+
+/* LESSON */
+.litem{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all 0.2s;
+}
+.litem:active{transform:scale(0.98);}
+.lnum{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
-.ld{background:rgba(16,185,129,0.15);color:var(--g2);}
-.la{background:rgba(124,58,237,0.2);color:var(--p2);}
+.ld{background:rgba(0,184,148,0.15);color:var(--green);}
+.la{background:rgba(108,92,231,0.2);color:var(--primary2);}
 .ll{background:rgba(255,255,255,0.04);color:var(--muted);}
 
-.qp{width:100%;height:3px;background:var(--b);border-radius:50px;margin-bottom:14px;overflow:hidden;}
-.qpf{height:100%;background:linear-gradient(90deg,var(--purple),var(--g2));border-radius:50px;transition:width 0.4s;}
-.opt{padding:11px 13px;background:rgba(255,255,255,0.03);border:1px solid var(--b);border-radius:10px;
-  cursor:pointer;font-size:12px;display:flex;align-items:center;gap:10px;margin-bottom:7px;transition:border 0.2s;}
-.opt:active{opacity:0.8;}
-.opt.ok{border-color:var(--g2);background:rgba(52,211,153,0.1);color:var(--g2);}
-.opt.no{border-color:var(--red);background:rgba(239,68,68,0.1);color:var(--red);}
+/* QUIZ */
+.qp{width:100%;height:3px;background:rgba(255,255,255,0.06);border-radius:50px;margin-bottom:14px;overflow:hidden;}
+.qpf{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:50px;transition:width 0.4s;}
+.opt{
+  padding:13px 15px;background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:12px;cursor:pointer;font-size:13px;display:flex;align-items:center;
+  gap:11px;margin-bottom:8px;transition:all 0.3s;
+}
+.opt:not(.off):active{transform:scale(0.98);}
+.opt.correct{
+  border-color:var(--green)!important;
+  background:rgba(0,184,148,0.15)!important;
+  color:var(--green)!important;
+  animation:correctPulse 0.4s ease;
+}
+.opt.wrong{
+  border-color:var(--red)!important;
+  background:rgba(225,112,85,0.15)!important;
+  color:var(--red)!important;
+  animation:wrongShake 0.4s ease;
+}
+@keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .opt.off{pointer-events:none;}
-.ol{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,0.05);
-  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
-.fb{padding:10px 13px;border-radius:10px;font-size:12px;line-height:1.6;margin-top:9px;display:none;}
-.fb.on{display:block;}
-.fb.ok{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);color:var(--g2);}
-.fb.no{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:var(--red);}
-.qnxt{margin-top:10px;width:100%;padding:12px;border-radius:10px;border:none;
-  background:linear-gradient(135deg,var(--purple),#6d28d9);color:white;font-family:'Syne',sans-serif;
-  font-size:12px;font-weight:700;cursor:pointer;display:none;}
-.qnxt.on{display:block;}
+.ol{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.xp-popup{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:linear-gradient(135deg,var(--primary),var(--green));
+  color:white;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;
+  padding:12px 28px;border-radius:50px;z-index:500;transition:all 0.3s;
+  pointer-events:none;
+}
+.xp-popup.show{transform:translate(-50%,-150px) scale(1);opacity:1;}
+.xp-popup.hide{transform:translate(-50%,-200px) scale(0.8);opacity:0;}
 
-.ri{display:flex;align-items:center;gap:11px;padding:10px 13px;
-  background:rgba(255,255,255,0.02);border:1px solid var(--b);border-radius:10px;margin-bottom:7px;}
-.ri.me{border-color:var(--purple);background:rgba(124,58,237,0.08);}
-.certbox{background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(16,185,129,0.05));
-  border:1px solid rgba(124,58,237,0.25);border-radius:16px;padding:26px 18px;text-align:center;margin-bottom:12px;}
+/* RATING */
+.ri{display:flex;align-items:center;gap:12px;padding:11px 14px;
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.ri.me{border-color:var(--primary);background:rgba(108,92,231,0.1);}
+
+/* CERT */
+.certbox{
+  background:linear-gradient(135deg,rgba(108,92,231,0.12),rgba(9,132,227,0.06));
+  border:1px solid rgba(108,92,231,0.25);border-radius:20px;
+  padding:28px 18px;text-align:center;margin-bottom:14px;
+}
+
+/* TEAM GAME */
+.timer-circle{
+  width:110px;height:110px;border-radius:50%;margin:0 auto 16px;
+  border:4px solid var(--primary);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;position:relative;
+  background:rgba(108,92,231,0.08);
+}
+.timer-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--primary2);}
+.timer-label{font-size:9px;color:var(--muted);}
+.timer-circle.danger{border-color:var(--red)!important;animation:dangerPulse 0.5s ease infinite alternate;}
+@keyframes dangerPulse{from{box-shadow:0 0 0 0 rgba(225,112,85,0);}to{box-shadow:0 0 0 8px rgba(225,112,85,0.15);}}
+
+.chat-box{
+  height:240px;overflow-y:auto;background:rgba(0,0,0,0.2);
+  border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;
+}
+.chat-msg{font-size:12px;margin-bottom:8px;line-height:1.5;}
+.chat-msg .who{color:var(--primary2);font-weight:700;margin-right:6px;}
+.chat-msg .txt{color:var(--m2);}
+.chat-msg.me .who{color:var(--green);}
+.chat-msg.system .who{color:var(--yellow);}
+.chat-input-row{display:flex;gap:8px;}
+.chat-inp{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;font-family:'Space Mono',monospace;font-size:12px;
+  color:var(--text);outline:none;}
+.chat-inp:focus{border-color:var(--primary);}
+.chat-send{width:40px;height:40px;border-radius:10px;border:none;background:var(--primary);
+  color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 
 /* ADMIN */
-.atabs{display:flex;gap:3px;background:rgba(255,255,255,0.03);border-radius:11px;padding:3px;margin-bottom:14px;overflow-x:auto;}
-.atab{flex-shrink:0;padding:7px 11px;border-radius:8px;font-size:10px;cursor:pointer;color:var(--muted);
+.atabs{display:flex;gap:3px;background:rgba(255,255,255,0.03);border-radius:12px;padding:3px;margin-bottom:14px;overflow-x:auto;}
+.atab{flex-shrink:0;padding:7px 12px;border-radius:9px;font-size:10px;cursor:pointer;color:var(--muted);
   font-family:'Syne',sans-serif;font-weight:700;border:none;background:none;white-space:nowrap;}
 .atab.on{background:var(--card2);color:var(--text);}
 .asec{display:none;}.asec.on{display:block;}
-.arow{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;
-  background:rgba(255,255,255,0.02);border:1px solid var(--b);border-radius:10px;margin-bottom:7px;}
-.qrow{padding:10px 13px;background:rgba(255,255,255,0.02);border:1px solid var(--b);border-radius:10px;margin-bottom:7px;}
-.fbox{background:rgba(124,58,237,0.05);border:1px solid rgba(124,58,237,0.15);border-radius:13px;padding:14px;margin-bottom:12px;}
-.ftitle{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:11px;color:var(--p2);}
-.chip{display:inline-flex;padding:3px 9px;border-radius:50px;font-size:10px;font-family:'Syne',sans-serif;font-weight:700;}
-.cg{background:rgba(52,211,153,0.1);color:var(--g2);border:1px solid rgba(52,211,153,0.2);}
-.cp2{background:rgba(124,58,237,0.1);color:var(--p2);border:1px solid rgba(124,58,237,0.2);}
-.cy{background:rgba(245,158,11,0.1);color:var(--yellow);border:1px solid rgba(245,158,11,0.2);}
+.arow{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.qrow{padding:11px 14px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.fbox{background:rgba(108,92,231,0.06);border:1px solid rgba(108,92,231,0.15);border-radius:14px;padding:14px;margin-bottom:12px;}
+.ftitle{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:11px;color:var(--primary2);}
+
+/* CHIPS */
+.chip{display:inline-flex;padding:3px 10px;border-radius:50px;font-size:10px;font-family:'Syne',sans-serif;font-weight:700;}
+.cg{background:rgba(0,184,148,0.12);color:var(--green);border:1px solid rgba(0,184,148,0.2);}
+.cp2{background:rgba(108,92,231,0.12);color:var(--primary2);border:1px solid rgba(108,92,231,0.2);}
+.cy{background:rgba(253,203,110,0.12);color:var(--yellow);border:1px solid rgba(253,203,110,0.2);}
 .sbadge{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;}
-.s100{background:rgba(52,211,153,0.1);color:var(--g2);}
-.s80{background:rgba(96,165,250,0.1);color:#60a5fa;}
-.s60{background:rgba(245,158,11,0.1);color:var(--yellow);}
-.slow{background:rgba(239,68,68,0.1);color:var(--red);}
-.code-block{background:#0d1117;border:1px solid rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;margin:12px 0;}
-.chdr{background:rgba(255,255,255,0.03);padding:8px 13px;display:flex;align-items:center;gap:5px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.s100{background:rgba(0,184,148,0.12);color:var(--green);}
+.s80{background:rgba(9,132,227,0.12);color:#74b9ff;}
+.s60{background:rgba(253,203,110,0.12);color:var(--yellow);}
+.slow{background:rgba(225,112,85,0.12);color:var(--red);}
+
+.code-block{background:#0d1117;border:1px solid rgba(255,255,255,0.07);border-radius:12px;overflow:hidden;margin:12px 0;}
+.chdr{background:rgba(255,255,255,0.03);padding:9px 14px;display:flex;align-items:center;gap:5px;border-bottom:1px solid rgba(255,255,255,0.05);}
 .dot{width:8px;height:8px;border-radius:50%;}.dr{background:#ff5f57;}.dy{background:#ffbd2e;}.dg{background:#28c840;}
 .cbody{padding:14px;font-size:12px;line-height:1.9;white-space:pre-wrap;color:var(--m2);}
+.tip-box{background:rgba(108,92,231,0.08);border:1px solid rgba(108,92,231,0.18);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--primary2);}
 .empty{text-align:center;padding:28px;color:var(--muted);font-size:12px;}
-.tip-box{background:rgba(124,58,237,0.07);border:1px solid rgba(124,58,237,0.18);border-radius:9px;padding:10px 13px;font-size:11px;color:var(--p2);}
-.div{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:10px;}
-.div::before,.div::after{content:'';flex:1;height:1px;background:var(--b);}
+.div-line{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:10px;}
+.div-line::before,.div-line::after{content:'';flex:1;height:1px;background:var(--border);}
+.err{background:rgba(225,112,85,0.1);border:1px solid rgba(225,112,85,0.25);border-radius:10px;
+  padding:9px 13px;font-size:11px;color:var(--red);margin-bottom:9px;display:none;}
+.suc{background:rgba(0,184,148,0.1);border:1px solid rgba(0,184,148,0.25);border-radius:10px;
+  padding:9px 13px;font-size:11px;color:var(--green);margin-bottom:9px;display:none;}
 
-.bnav{position:fixed;bottom:0;left:0;right:0;z-index:50;
-  background:rgba(5,8,15,0.97);backdrop-filter:blur(16px);border-top:1px solid var(--b);
-  display:flex;padding:9px 0 18px;}
-.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px;border:none;background:none;}
-.ni .ic{font-size:18px;}
-.ni .tx{font-size:9px;color:var(--muted);}
-.ni.on .tx{color:var(--p2);}
+/* VIDEO */
+.vid-card{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;margin-bottom:10px;}
+.vid-card iframe{width:100%;height:200px;border:none;display:block;}
+.vid-info{padding:12px 14px;}
+.vid-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;}
+.vid-sub{font-size:10px;color:var(--muted);}
 
-/* Admin pass modal */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;
-  align-items:center;justify-content:center;padding:20px;}
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:none;
+  align-items:center;justify-content:center;padding:16px;}
 .modal.on{display:flex;}
-.modal-box{background:var(--card);border:1px solid var(--b2);border-radius:18px;padding:24px;width:100%;max-width:340px;}
-.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:16px;text-align:center;}
+.modal-box{background:var(--card);border:1px solid rgba(108,92,231,0.3);border-radius:20px;
+  padding:22px 18px;width:100%;max-width:320px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:14px;text-align:center;}
+
+/* BOTTOM NAV */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:rgba(11,14,20,0.97);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);display:flex;padding:10px 0 20px;
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px;border:none;background:none;}
+.ni .ic{font-size:19px;transition:transform 0.2s;}
+.ni .tx{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;transition:color 0.2s;}
+.ni.on .tx{color:var(--primary2);}
+.ni.on .ic{transform:scale(1.1);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(108,92,231,0.3);border-radius:4px;}
 </style>
 </head>
 <body>
-<div class="glow"></div>
 
-<!-- ADMIN PASSWORD MODAL -->
+<!-- LOADER -->
+<div id="loader">
+  <div class="spin"></div>
+  <div class="logo-txt">coder<em>._tj</em></div>
+  <div style="font-size:11px;color:var(--muted)">Firebase пайваст мешавад...</div>
+</div>
+
+<!-- XP POPUP -->
+<div class="xp-popup" id="xpPopup">+10 XP ⚡</div>
+
+<!-- ADMIN MODAL -->
 <div class="modal" id="adminModal">
   <div class="modal-box">
     <div class="modal-title">🔐 Admin Panel</div>
-    <span class="lbl">Пароли Admin</span>
-    <input class="inp" id="aPI" type="password" placeholder="Паролро нависед...">
-    <div style="font-size:11px;color:var(--red);margin-bottom:10px;display:none;" id="aErr">❌ Пароль нодуруст!</div>
-    <button class="btn btn-v" onclick="checkAdmin()">🔓 Кушодан</button>
-    <button class="btn-o" onclick="closeAdminModal()">Бекор кардан</button>
+    <div class="err" id="aErr">❌ Пароль нодуруст!</div>
+    <span class="lbl">Пароли Admin / Пароль Админа</span>
+    <input class="inp" id="aPI" type="password" placeholder="••••••••">
+    <button class="btn btn-p" onclick="checkAdmin()">🔓 Кушодан / Войти</button>
+    <button class="btn-o" onclick="closeModal('adminModal')">Бекор / Отмена</button>
   </div>
 </div>
 
-<div class="app">
+<div class="app" style="position:relative;z-index:1;">
 
-<!-- AUTH -->
-<div class="scr on" id="sAuth" style="justify-content:center;align-items:center;padding:20px;">
+<!-- ══════════ AUTH ══════════ -->
+<div class="scr" id="sAuth" style="justify-content:center;align-items:center;padding:20px;min-height:100vh;">
   <div style="width:100%;max-width:340px;">
-    <div style="text-align:center;margin-bottom:22px;">
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:5px;">
-        Code<em style="color:var(--g2)">Academy</em><span style="color:var(--p2)"> TJ</span>
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:2px;margin-bottom:6px;">
+        coder<em style="color:var(--primary2)">._tj</em>
       </div>
-      <div style="font-size:11px;color:var(--m2);">Аз сифр то коргир — ройгон 🚀</div>
+      <div style="font-size:11px;color:var(--m2);">Платформаи омӯзишӣ • Образовательная платформа</div>
     </div>
     <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:8px 12px;
+        background:rgba(0,184,148,0.08);border:1px solid rgba(0,184,148,0.2);border-radius:10px;">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:spin 2s linear infinite;"></div>
+        <span style="font-size:10px;color:var(--green);">Firebase Online ✓</span>
+      </div>
       <div class="tabs">
-        <button class="tab on" onclick="authTab('login',this)">Дароман</button>
-        <button class="tab" onclick="authTab('reg',this)">Сабтном</button>
+        <button class="tab on" onclick="authTab('login',this)">Дароман / Войти</button>
+        <button class="tab" onclick="authTab('reg',this)">Сабтном / Регистрация</button>
       </div>
       <div id="fL">
-        <span class="lbl">Ном</span>
-        <input class="inp" id="lN" placeholder="Номи худро нависед">
-        <span class="lbl">Парол</span>
+        <div class="err" id="lErr"></div>
+        <span class="lbl">Ном / Имя</span>
+        <input class="inp" id="lN" placeholder="Номи худро нависед...">
+        <span class="lbl">Парол / Пароль</span>
         <input class="inp" id="lP" type="password" placeholder="••••••••">
-        <button class="btn btn-v" onclick="doLogin()">→ Дароман</button>
-        <div class="div">ё</div>
-        <button class="btn-o" onclick="demoIn()">👀 Демо — бе сабтном</button>
-        <button class="btn-y" onclick="openAdminModal()">👨‍💼 Admin Panel</button>
+        <button class="btn btn-p" id="lBtn" onclick="doLogin()">→ Дароман / Войти</button>
+        <div class="div-line">ё / или</div>
+        <button onclick="loginWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:var(--text);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20">
+          Google бо ворид шудан / Войти через Google
+        </button>
+        <button class="btn-o" onclick="demoIn()">👀 Демо / Демо-режим</button>
       </div>
       <div id="fR" style="display:none">
-        <span class="lbl">Ному насаб</span>
+        <div class="err" id="rErr"></div>
+        <span class="lbl">Ному насаб / ФИО</span>
         <input class="inp" id="rN" placeholder="Масалан: Алишер Раҳимов">
-        <span class="lbl">Парол</span>
+        <span class="lbl">Парол / Пароль (мин. 6)</span>
         <input class="inp" id="rP" type="password" placeholder="••••••••">
-        <span class="lbl">Такрори парол</span>
+        <span class="lbl">Такрор / Повтор</span>
         <input class="inp" id="rP2" type="password" placeholder="••••••••">
-        <button class="btn btn-g" onclick="doReg()">✓ Сабтном</button>
+        <button class="btn btn-g" id="rBtn" onclick="doReg()">✓ Сабтном / Зарегистрироваться</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- HOME -->
+<!-- ══════════ HOME ══════════ -->
 <div class="scr" id="sHome">
   <nav>
-    <div class="logo">Code<em>Academy</em> TJ</div>
-    <button class="ava" id="navAv" onclick="go('sProfile')">У</button>
+    <div class="nav-logo">coder<em>._tj</em></div>
+    <div class="nav-right">
+      <div class="xp-badge" id="navXP">0 XP</div>
+      <button class="ava" id="navAv" onclick="go('sProfile')">У</button>
+    </div>
   </nav>
   <div class="pg">
-    <div style="margin-bottom:18px;">
-      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;
-        background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;" id="greet">Хуш омадед!</div>
-      <div style="font-size:11px;color:var(--m2);margin-top:3px;">Курс интихоб кунед</div>
+    <!-- CLOCK -->
+    <div class="clock-widget">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate">Душанбе, 1 январ</div>
+      <div class="clock-lesson" id="clockLesson">📚 Имрӯзги мавзӯъ / Сегодняшняя тема: HTML</div>
     </div>
+
+    <!-- GREETING -->
+    <div style="margin-bottom:16px;">
+      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;
+        background:linear-gradient(135deg,#fff,var(--primary2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;" id="greet">Хуш омадед!</div>
+      <div style="font-size:11px;color:var(--m2);margin-top:3px;">Курс интихоб кунед / Выберите курс</div>
+    </div>
+
+    <!-- STATS -->
     <div class="stats">
-      <div class="sbox"><span class="sn" id="hD">0</span><div class="sl">Дарс</div></div>
-      <div class="sbox"><span class="sn" id="hS">0</span><div class="sl">Хол</div></div>
+      <div class="sbox"><span class="sn" id="hD">0</span><div class="sl">Дарс / Уроков</div></div>
+      <div class="sbox"><span class="sn" id="hXP">0</span><div class="sl">XP Хол / Очки</div></div>
       <div class="sbox"><span class="sn" id="hC">0</span><div class="sl">Сертификат</div></div>
     </div>
-    <span class="lbl">📚 Курсҳо</span>
+
+    <!-- XP PROGRESS -->
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px;">
+        <span>Сатҳ / Уровень <span id="hLevel" style="color:var(--primary2);font-weight:700">1</span></span>
+        <span id="hXPNext">0 / 100 XP</span>
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hXPBar" style="width:0%"></div></div>
+    </div>
+
+    <span class="lbl">📚 Курсҳо / Курсы</span>
     <div id="cList"></div>
   </div>
   <div class="bnav">
     <button class="ni on" onclick="go('sHome')"><div class="ic">🏠</div><div class="tx">Асос</div></button>
+    <button class="ni" onclick="go('sVideos')"><div class="ic">🎬</div><div class="tx">Видео</div></button>
+    <button class="ni" onclick="go('sTeamGame')"><div class="ic">⚔️</div><div class="tx">Бозӣ</div></button>
     <button class="ni" onclick="go('sRating')"><div class="ic">🏆</div><div class="tx">Рейтинг</div></button>
-    <button class="ni" onclick="go('sCerts')"><div class="ic">🎓</div><div class="tx">Сертификат</div></button>
     <button class="ni" onclick="go('sProfile')"><div class="ic">👤</div><div class="tx">Профил</div></button>
   </div>
 </div>
 
-<!-- COURSE -->
+<!-- ══════════ COURSE ══════════ -->
 <div class="scr" id="sCourse">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div><button class="ava" onclick="go('sHome')">←</button></nav>
+  <nav><div class="nav-logo">coder<em>._tj</em></div><button class="ava" onclick="go('sHome')">←</button></nav>
   <div class="pg">
-    <button class="back" onclick="go('sHome')">← Курсҳо</button>
+    <button class="back-btn" onclick="go('sHome')">← Курсҳо / Курсы</button>
     <div id="cHead"></div>
-    <span class="lbl" style="margin-top:12px">📖 Дарсҳо</span>
+    <span class="lbl" style="margin-top:12px">📖 Дарсҳо / Уроки</span>
     <div id="lList"></div>
   </div>
 </div>
 
-<!-- LESSON -->
+<!-- ══════════ LESSON ══════════ -->
 <div class="scr" id="sLesson">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div><button class="ava" id="lBack" onclick="go('sCourse')">←</button></nav>
+  <nav><div class="nav-logo">coder<em>._tj</em></div><button class="ava" onclick="go('sCourse')">←</button></nav>
   <div class="pg">
-    <button class="back" onclick="go('sCourse')">← Дарсҳо</button>
+    <button class="back-btn" onclick="go('sCourse')">← Дарсҳо / Уроки</button>
     <div id="lView"></div>
   </div>
 </div>
 
-<!-- QUIZ -->
+<!-- ══════════ QUIZ ══════════ -->
 <div class="scr" id="sQuiz">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div>
+  <nav><div class="nav-logo">coder<em>._tj</em></div>
     <div style="font-size:10px;color:var(--muted)" id="qLbl"></div></nav>
   <div class="pg">
-    <button class="back" onclick="go('sCourse')">← Баргашт</button>
+    <button class="back-btn" onclick="go('sCourse')">← Баргашт / Назад</button>
     <div class="card">
       <div class="qp"><div class="qpf" id="qPF" style="width:0%"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:13px">
-        <span id="qNL">1/5</span><span id="qSL">Хол: 0</span>
+        <span id="qNL">1/5</span><span id="qSL" style="color:var(--primary2)">XP: 0</span>
       </div>
-      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:16px;line-height:1.5" id="qTE"></div>
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;line-height:1.5" id="qTE"></div>
       <div id="qOs"></div>
-      <div class="fb" id="qFB"></div>
-      <button class="qnxt" id="qNX" onclick="qNext()"></button>
+      <button class="btn btn-p qnxt" id="qNX" onclick="qNext()" style="display:none;margin-top:10px;"></button>
     </div>
   </div>
 </div>
 
-<!-- QUIZ RESULT -->
+<!-- ══════════ QUIZ RESULT ══════════ -->
 <div class="scr" id="sQR">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div></nav>
+  <nav><div class="nav-logo">coder<em>._tj</em></div></nav>
   <div class="pg">
     <div class="card" style="text-align:center">
-      <div style="width:90px;height:90px;border-radius:50%;border:3px solid var(--g2);
+      <div style="width:100px;height:100px;border-radius:50%;border:4px solid var(--green);
         display:flex;flex-direction:column;align-items:center;justify-content:center;
-        margin:0 auto 12px;background:rgba(52,211,153,0.07)">
-        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--g2)" id="qRS">0</div>
-        <div style="font-size:10px;color:var(--muted)">аз 100</div>
+        margin:0 auto 14px;background:rgba(0,184,148,0.08)">
+        <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--green)" id="qRS">0</div>
+        <div style="font-size:10px;color:var(--muted)">XP</div>
       </div>
-      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700" id="qRM"></div>
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700" id="qRM"></div>
       <div style="font-size:11px;color:var(--muted);margin-top:4px" id="qRSub"></div>
     </div>
-    <span class="lbl">🏆 РЕЙТИНГ</span>
+    <span class="lbl">🏆 Рейтинг / Рейтинг</span>
     <div id="qRRat"></div>
-    <button class="btn btn-v" style="margin-top:12px" onclick="go('sHome')">🏠 Асос</button>
-    <button class="btn-o" onclick="retake()">🔄 Аз нав</button>
+    <button class="btn btn-p" style="margin-top:12px" onclick="go('sHome')">🏠 Асос / Главная</button>
+    <button class="btn-o" onclick="retake()">🔄 Аз нав / Заново</button>
   </div>
 </div>
 
-<!-- RATING -->
-<div class="scr" id="sRating">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div></nav>
+<!-- ══════════ VIDEOS ══════════ -->
+<div class="scr" id="sVideos">
+  <nav><div class="nav-logo">coder<em>._tj</em></div></nav>
   <div class="pg">
     <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:3px;
-      background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Рейтинг 🏆</div>
-    <div style="font-size:11px;color:var(--m2);margin-bottom:16px">Беҳтарин шогирдон</div>
+      background:linear-gradient(135deg,#fff,var(--primary2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Видеодарсҳо 🎬</div>
+    <div style="font-size:11px;color:var(--m2);margin-bottom:16px">Видеоуроки для обучения</div>
+    <div id="videoList"><div class="empty">Видео нест / Видео пока нет</div></div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('sHome')"><div class="ic">🏠</div><div class="tx">Асос</div></button>
+    <button class="ni on" onclick="go('sVideos')"><div class="ic">🎬</div><div class="tx">Видео</div></button>
+    <button class="ni" onclick="go('sTeamGame')"><div class="ic">⚔️</div><div class="tx">Бозӣ</div></button>
+    <button class="ni" onclick="go('sRating')"><div class="ic">🏆</div><div class="tx">Рейтинг</div></button>
+    <button class="ni" onclick="go('sProfile')"><div class="ic">👤</div><div class="tx">Профил</div></button>
+  </div>
+</div>
+
+<!-- ══════════ TEAM GAME ══════════ -->
+<div class="scr" id="sTeamGame">
+  <nav><div class="nav-logo">coder<em>._tj</em></div>
+    <div style="font-size:10px;color:var(--yellow)">⚔️ Бозии Гурӯҳӣ</div></nav>
+  <div class="pg">
+    <!-- TIMER -->
+    <div class="card card-grad" style="text-align:center;margin-bottom:12px;">
+      <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--primary2);margin-bottom:12px;">
+        ⚔️ БОЗИИ ГУРӮҲӢ / КОМАНДНАЯ ИГРА
+      </div>
+      <div class="timer-circle" id="timerCircle">
+        <div class="timer-num" id="timerNum">60</div>
+        <div class="timer-label">сония / сек</div>
+      </div>
+      <div style="font-size:12px;color:var(--m2);margin-bottom:12px" id="gameQuestion">
+        Саволи бозӣ дар ин ҷо нишон дода мешавад...
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <span class="chip cg" id="onlineCount">👥 0 онлайн</span>
+        <span class="chip cy" id="gameStatus">⏸ Интизор / Ожидание</span>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="card" style="padding:14px;">
+      <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px;">
+        💬 Чат / Чат бозӣ
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-row">
+        <input class="chat-inp" id="chatInp" placeholder="Ҷавобро нависед / Напишите ответ..." maxlength="200">
+        <button class="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('sHome')"><div class="ic">🏠</div><div class="tx">Асос</div></button>
+    <button class="ni" onclick="go('sVideos')"><div class="ic">🎬</div><div class="tx">Видео</div></button>
+    <button class="ni on" onclick="go('sTeamGame')"><div class="ic">⚔️</div><div class="tx">Бозӣ</div></button>
+    <button class="ni" onclick="go('sRating')"><div class="ic">🏆</div><div class="tx">Рейтинг</div></button>
+    <button class="ni" onclick="go('sProfile')"><div class="ic">👤</div><div class="tx">Профил</div></button>
+  </div>
+</div>
+
+<!-- ══════════ RATING ══════════ -->
+<div class="scr" id="sRating">
+  <nav><div class="nav-logo">coder<em>._tj</em></div></nav>
+  <div class="pg">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:3px;
+      background:linear-gradient(135deg,#fff,var(--primary2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Рейтинг 🏆</div>
+    <div style="font-size:11px;color:var(--m2);margin-bottom:16px">Беҳтарин шогирдон / Лучшие ученики</div>
     <div id="ratPage"></div>
   </div>
   <div class="bnav">
     <button class="ni" onclick="go('sHome')"><div class="ic">🏠</div><div class="tx">Асос</div></button>
+    <button class="ni" onclick="go('sVideos')"><div class="ic">🎬</div><div class="tx">Видео</div></button>
+    <button class="ni" onclick="go('sTeamGame')"><div class="ic">⚔️</div><div class="tx">Бозӣ</div></button>
     <button class="ni on" onclick="go('sRating')"><div class="ic">🏆</div><div class="tx">Рейтинг</div></button>
-    <button class="ni" onclick="go('sCerts')"><div class="ic">🎓</div><div class="tx">Сертификат</div></button>
     <button class="ni" onclick="go('sProfile')"><div class="ic">👤</div><div class="tx">Профил</div></button>
   </div>
 </div>
 
-<!-- CERTS -->
-<div class="scr" id="sCerts">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div></nav>
-  <div class="pg">
-    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:3px;
-      background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Сертификатҳо 🎓</div>
-    <div style="font-size:11px;color:var(--m2);margin-bottom:16px">Курсро тамом кунед — сертификат гиред!</div>
-    <div id="certPage"></div>
-  </div>
-  <div class="bnav">
-    <button class="ni" onclick="go('sHome')"><div class="ic">🏠</div><div class="tx">Асос</div></button>
-    <button class="ni" onclick="go('sRating')"><div class="ic">🏆</div><div class="tx">Рейтинг</div></button>
-    <button class="ni on" onclick="go('sCerts')"><div class="ic">🎓</div><div class="tx">Сертификат</div></button>
-    <button class="ni" onclick="go('sProfile')"><div class="ic">👤</div><div class="tx">Профил</div></button>
-  </div>
-</div>
-
-<!-- PROFILE -->
+<!-- ══════════ PROFILE ══════════ -->
 <div class="scr" id="sProfile">
-  <nav><div class="logo">Code<em>Academy</em> TJ</div></nav>
+  <nav><div class="nav-logo">coder<em>._tj</em></div></nav>
   <div class="pg">
     <div style="text-align:center;margin-bottom:18px">
-      <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--purple),var(--green));
-        display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin:0 auto 10px;color:white" id="pAv">У</div>
+      <div style="width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,var(--primary),var(--blue));
+        display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 12px;color:white;font-family:'Syne',sans-serif;" id="pAv">У</div>
       <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700" id="pName">Умар</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px" id="pJoined"></div>
+      <div style="margin-top:8px;">
+        <span class="chip cp2" id="pLevelBadge">🏅 Сатҳи 1</span>
+      </div>
     </div>
     <div class="stats">
-      <div class="sbox"><span class="sn" id="pD">0</span><div class="sl">Дарс</div></div>
-      <div class="sbox"><span class="sn" id="pS">0</span><div class="sl">Хол</div></div>
+      <div class="sbox"><span class="sn" id="pD">0</span><div class="sl">Дарс / Урок</div></div>
+      <div class="sbox"><span class="sn" id="pXP">0</span><div class="sl">XP Хол</div></div>
       <div class="sbox"><span class="sn" id="pC">0</span><div class="sl">Сертификат</div></div>
     </div>
     <span class="lbl">📈 Прогресс</span>
     <div id="pProg"></div>
-    <button class="btn-o" style="margin-top:14px" onclick="doLogout()">🚪 Хуруҷ</button>
-    <button class="btn-y" onclick="openAdminModal()">👨‍💼 Admin Panel</button>
+    <span class="lbl" style="margin-top:14px">🎓 Сертификатҳо</span>
+    <div id="pCerts"></div>
+    <button class="btn-o" style="margin-top:14px" onclick="doLogout()">🚪 Баромад / Выход</button>
+    <div id="adminBtnWrap" style="display:none">
+      <button class="btn-y" style="margin-top:7px" onclick="openModal('adminModal')">👨‍💼 Admin Panel</button>
+    </div>
   </div>
   <div class="bnav">
     <button class="ni" onclick="go('sHome')"><div class="ic">🏠</div><div class="tx">Асос</div></button>
+    <button class="ni" onclick="go('sVideos')"><div class="ic">🎬</div><div class="tx">Видео</div></button>
+    <button class="ni" onclick="go('sTeamGame')"><div class="ic">⚔️</div><div class="tx">Бозӣ</div></button>
     <button class="ni" onclick="go('sRating')"><div class="ic">🏆</div><div class="tx">Рейтинг</div></button>
-    <button class="ni" onclick="go('sCerts')"><div class="ic">🎓</div><div class="tx">Сертификат</div></button>
     <button class="ni on" onclick="go('sProfile')"><div class="ic">👤</div><div class="tx">Профил</div></button>
   </div>
 </div>
 
-<!-- ADMIN -->
+<!-- ══════════ ADMIN ══════════ -->
 <div class="scr" id="sAdmin">
-  <nav style="background:rgba(10,5,0,0.97)">
+  <nav style="background:rgba(11,14,20,0.98)">
     <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--yellow)">👨‍💼 Admin Panel</div>
-    <button class="ava" style="background:rgba(245,158,11,0.2);color:var(--yellow)" onclick="go('sHome')">←</button>
+    <button class="ava" style="background:rgba(253,203,110,0.15);color:var(--yellow)" onclick="go('sHome')">←</button>
   </nav>
   <div class="pg">
     <div class="atabs">
       <button class="atab on" onclick="aTab('aStat',0)">📊 Статистика</button>
       <button class="atab" onclick="aTab('aStudents',1)">👥 Шогирдон</button>
       <button class="atab" onclick="aTab('aLessons',2)">📚 Дарсҳо</button>
-      <button class="atab" onclick="aTab('aQuiz',3)">📝 Имтиҳон</button>
-      <button class="atab" onclick="aTab('aCourses',4)">🗂 Курсҳо</button>
+      <button class="atab" onclick="aTab('aQuiz',3)">📝 Тестҳо</button>
+      <button class="atab" onclick="aTab('aVideos',4)">🎬 Видео</button>
+      <button class="atab" onclick="aTab('aGame',5)">⚔️ Бозӣ</button>
+      <button class="atab" onclick="aTab('aCourses',6)">🗂 Курсҳо</button>
     </div>
 
+    <!-- STAT -->
     <div class="asec on" id="aStat">
       <div class="stats">
         <div class="sbox"><span class="sn" id="stU">0</span><div class="sl">Корбарон</div></div>
-        <div class="sbox"><span class="sn" id="stR">0</span><div class="sl">Имтиҳон</div></div>
-        <div class="sbox"><span class="sn" id="stA">0</span><div class="sl">Миёна хол</div></div>
+        <div class="sbox"><span class="sn" id="stR">0</span><div class="sl">Тест</div></div>
+        <div class="sbox"><span class="sn" id="stA">0</span><div class="sl">Миёна XP</div></div>
       </div>
       <span class="lbl">🏆 Рейтинг</span>
       <div id="aRatList"></div>
-      <button class="btn-r" onclick="clearRatings()">🗑️ Рейтинг тоза кун</button>
+      <button class="btn-r" onclick="clearRatings()">🗑️ Рейтинг тоза / Очистить рейтинг</button>
     </div>
 
+    <!-- STUDENTS -->
     <div class="asec" id="aStudents">
-      <span class="lbl">👥 Корбарон</span>
+      <span class="lbl">👥 Ҳамаи корбарон</span>
       <div id="aStList"></div>
     </div>
 
+    <!-- LESSONS -->
     <div class="asec" id="aLessons">
       <span class="lbl">Курс</span>
       <select class="inp" id="lCS" onchange="renderAL()"></select>
       <div class="fbox">
-        <div class="ftitle">➕ Дарси нав</div>
-        <span class="lbl">Сарлавҳа</span><input class="inp" id="nLT" placeholder="Масалан: Flexbox">
-        <span class="lbl">Тавсиф</span><input class="inp" id="nLS" placeholder="Зермавзӯъ">
-        <span class="lbl">Матн</span><textarea class="inp" id="nLC" placeholder="Мундариҷаи дарс..."></textarea>
-        <span class="lbl">Код</span><textarea class="inp" id="nLK" placeholder="Мисоли код..."></textarea>
-        <span class="lbl">Нуктаи муҳим</span><input class="inp" id="nLTip" placeholder="Tip...">
-        <button class="btn btn-g" onclick="addLesson()">➕ Илова кун</button>
+        <div class="ftitle">➕ Дарси нав / Новый урок</div>
+        <span class="lbl">Сарлавҳа / Заголовок</span><input class="inp" id="nLT" placeholder="Масалан: CSS Flexbox">
+        <span class="lbl">Тавсиф / Описание</span><input class="inp" id="nLS" placeholder="Зермавзӯъ...">
+        <span class="lbl">Матн / Текст</span><textarea class="inp" id="nLC" placeholder="Мундариҷа..."></textarea>
+        <span class="lbl">Код / Код</span><textarea class="inp" id="nLK" placeholder="Мисоли код..."></textarea>
+        <span class="lbl">Нуктаи муҳим / Ключевой момент</span><input class="inp" id="nLTip" placeholder="Tip...">
+        <button class="btn btn-g" onclick="addLesson()">➕ Илова / Добавить</button>
       </div>
-      <span class="lbl">📖 Мавҷудаҳо</span>
+      <span class="lbl">📖 Мавҷудаҳо / Существующие</span>
       <div id="aLL"></div>
     </div>
 
+    <!-- QUIZ -->
     <div class="asec" id="aQuiz">
       <span class="lbl">Курс</span>
       <select class="inp" id="qCS" onchange="renderAQ()"></select>
       <div class="fbox">
-        <div class="ftitle">➕ Савол нав</div>
-        <span class="lbl">Савол</span><input class="inp" id="nQQ" placeholder="Савол...">
-        <span class="lbl">Вариант А</span><input class="inp" id="nQA">
-        <span class="lbl">Вариант Б</span><input class="inp" id="nQB">
-        <span class="lbl">Вариант В</span><input class="inp" id="nQC">
-        <span class="lbl">Вариант Г</span><input class="inp" id="nQD">
-        <span class="lbl">Ҷавоби дуруст</span>
+        <div class="ftitle">➕ Тести нав (4 вариант) / Новый тест</div>
+        <span class="lbl">Савол / Вопрос</span><input class="inp" id="nQQ" placeholder="Савол...">
+        <span class="lbl">Вариант А</span><input class="inp" id="nQA" placeholder="Вариант А">
+        <span class="lbl">Вариант Б</span><input class="inp" id="nQB" placeholder="Вариант Б">
+        <span class="lbl">Вариант В</span><input class="inp" id="nQC" placeholder="Вариант В">
+        <span class="lbl">Вариант Г</span><input class="inp" id="nQD" placeholder="Вариант Г">
+        <span class="lbl">Ҷавоби дуруст / Правильный ответ</span>
         <select class="inp" id="nQAns">
           <option value="0">А</option><option value="1">Б</option>
           <option value="2">В</option><option value="3">Г</option>
         </select>
-        <span class="lbl">Тавзеҳ</span><input class="inp" id="nQE" placeholder="Тавзеҳи кӯтоҳ...">
-        <button class="btn btn-g" onclick="addQ()">➕ Илова кун</button>
+        <span class="lbl">Тавзеҳ / Пояснение</span><input class="inp" id="nQE" placeholder="Тавзеҳ...">
+        <button class="btn btn-g" onclick="addQ()">➕ Илова / Добавить</button>
       </div>
-      <span class="lbl">📝 Мавҷудаҳо</span>
+      <span class="lbl">📝 Тестҳо / Тесты</span>
       <div id="aQL"></div>
     </div>
 
+    <!-- VIDEOS -->
+    <div class="asec" id="aVideos">
+      <div class="fbox">
+        <div class="ftitle">➕ Видео нав / Новое видео</div>
+        <span class="lbl">Сарлавҳа / Заголовок</span><input class="inp" id="nVT" placeholder="Сарлавҳаи видео...">
+        <span class="lbl">YouTube ID (масалан: dQw4w9WgXcQ)</span><input class="inp" id="nVID" placeholder="YouTube Video ID">
+        <span class="lbl">Тавсиф / Описание</span><input class="inp" id="nVD" placeholder="Тавсиф...">
+        <button class="btn btn-g" onclick="addVideo()">➕ Илова / Добавить</button>
+      </div>
+      <span class="lbl">🎬 Видеоҳо / Видео</span>
+      <div id="aVL"></div>
+    </div>
+
+    <!-- GAME -->
+    <div class="asec" id="aGame">
+      <div class="fbox">
+        <div class="ftitle">⚔️ Идоракунии Бозӣ / Управление игрой</div>
+        <span class="lbl">Савол барои бозӣ / Вопрос для игры</span>
+        <input class="inp" id="gameQ" placeholder="Саволро нависед...">
+        <button class="btn btn-g" style="margin-bottom:8px" onclick="startGame()">▶️ Оғоз / Начать (60 сек)</button>
+        <button class="btn-r" onclick="stopGame()">⏹ Қатъ / Стоп</button>
+      </div>
+      <button class="btn-r" onclick="clearChat()">🗑️ Чат тоза / Очистить чат</button>
+    </div>
+
+    <!-- COURSES -->
     <div class="asec" id="aCourses">
       <div class="fbox">
-        <div class="ftitle">➕ Курси нав</div>
-        <span class="lbl">Ном</span><input class="inp" id="nCT" placeholder="Масалан: React">
-        <span class="lbl">Тавсиф</span><input class="inp" id="nCD" placeholder="Тавсифи кӯтоҳ...">
-        <span class="lbl">Эмодзи</span><input class="inp" id="nCI" placeholder="⚛️">
-        <button class="btn btn-g" onclick="addCourse()">➕ Курс илова кун</button>
+        <div class="ftitle">➕ Курси нав / Новый курс</div>
+        <span class="lbl">Ном / Название</span><input class="inp" id="nCT" placeholder="Масалан: React">
+        <span class="lbl">Тавсиф / Описание</span><input class="inp" id="nCD" placeholder="Тавсиф...">
+        <span class="lbl">Эмодзи / Эмодзи</span><input class="inp" id="nCI" placeholder="⚛️">
+        <button class="btn btn-g" onclick="addCourse()">➕ Илова / Добавить</button>
       </div>
-      <span class="lbl">🗂 Курсҳо</span>
+      <span class="lbl">🗂 Мавҷудаҳо / Существующие</span>
       <div id="aCL"></div>
     </div>
   </div>
@@ -448,467 +771,773 @@ select.inp{cursor:pointer;}
 </div><!-- /app -->
 
 <script>
-// ══════════════════════════
-// LOCALSTORAGE HELPERS
-// ══════════════════════════
-function lsGet(k) {
-  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; }
-}
-function lsSet(k, v) {
-  try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-}
-function lsDel(k) {
-  try { localStorage.removeItem(k); } catch {}
-}
+// ════════════════════════════════════════════
+// CONSTANTS & STATE
+// ════════════════════════════════════════════
 
-// ══════════════════════════
-// DATA DEFAULTS
-// ══════════════════════════
-const DEF = [
+const ADMIN_EMAIL = 'youtoobemers07@gmail.com';
+const ADMIN_PASS_LOCAL = 'umar2024';
+const DAYS_TJ = ['Якшанбе','Душанбе','Сешанбе','Чоршанбе','Панҷшанбе','Ҷумъа','Шанбе'];
+const MONTHS_TJ = ['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+const SCHEDULE = {1:'HTML',2:'HTML',3:'CSS',4:'CSS',5:'JavaScript',6:'Python',0:'Савол ва Ҷавоб'};
+
+// ════════════════════════════════════════════
+// DEFAULT COURSES
+// ════════════════════════════════════════════
+const DEF_COURSES = [
   {id:'html',title:'HTML',icon:'📄',color:'ch',desc:'Сохтори ҳар сайт — аз сифр',
    lessons:[
     {id:'h1',title:'HTML чист?',sub:'Таъриф ва мисолҳо',
-     content:'<strong>HTML</strong> — HyperText Markup Language.<br><br>🦴 HTML = Скелет<br>🎨 CSS = Ороиш<br>⚡ JS = Ҳаракат',
-     code:'&lt;h1&gt;Салом Ҷаҳон!&lt;/h1&gt;\n&lt;p&gt;Ман HTML ёд мегирам&lt;/p&gt;',
+     content:'<strong>HTML</strong> — HyperText Markup Language.<br><br>🦴 HTML = Скелет (устухон)<br>🎨 CSS = Ороиш (зебоӣ)<br>⚡ JS = Ҳаракат (амал)',
+     code:'&lt;h1&gt;Салом Ҷаҳон!&lt;/h1&gt;\n&lt;p&gt;Ман HTML ёд мегирам&lt;/p&gt;\n&lt;div&gt;Ин блок аст&lt;/div&gt;',
      tip:'HTML забони сохтор аст — НА барномасозӣ!'},
-    {id:'h2',title:'Тегҳои асосӣ',sub:'h1-h6, p, div',
-     content:'Тег — дастур ба браузер. Ҳар тег кушода ва пӯшида мешавад!',
-     code:'&lt;h1&gt;Сарлавҳа&lt;/h1&gt;\n&lt;p&gt;Параграф&lt;/p&gt;\n&lt;div&gt;Блок&lt;/div&gt;',
+    {id:'h2',title:'Тегҳои асосӣ',sub:'h1-h6, p, div, span',
+     content:'Тег — дастур ба браузер.<br>Ҳар тег кушода <strong>&lt;tag&gt;</strong> ва пӯшида <strong>&lt;/tag&gt;</strong> мешавад!',
+     code:'&lt;h1&gt;Сарлавҳаи калон&lt;/h1&gt;\n&lt;h2&gt;Сарлавҳаи хурд&lt;/h2&gt;\n&lt;p&gt;Параграф&lt;/p&gt;\n&lt;div&gt;Блок&lt;/div&gt;\n&lt;span&gt;Дохилӣ&lt;/span&gt;',
      tip:'h1 калонтарин, h6 хурдтарин!'},
-    {id:'h3',title:'Расм ва пайвандҳо',sub:'img, a, href',
-     content:'&lt;img&gt; барои расм, &lt;a&gt; барои пайванд истифода мешавад.',
-     code:'&lt;img src="расм.jpg" alt="Тавсиф"&gt;\n&lt;a href="https://t.me/umar_coder"&gt;Канал&lt;/a&gt;',
-     tip:'img тег пӯшидашаванда нест!'}
+    {id:'h3',title:'Расм ва пайвандҳо',sub:'img, a, href, src',
+     content:'<strong>&lt;img&gt;</strong> — барои нишон додани расм<br><strong>&lt;a&gt;</strong> — барои пайвандҳо (ссылка)',
+     code:'&lt;!-- Расм --&gt;\n&lt;img src="расм.jpg" alt="Тавсиф"&gt;\n\n&lt;!-- Пайванд --&gt;\n&lt;a href="https://t.me/umar_coder"&gt;\n  Канали Телеграм\n&lt;/a&gt;',
+     tip:'img тег пӯшидашаванда нест! alt — барои дастрасӣ муҳим!'}
    ],
    quiz:[
-    {q:'HTML чист?',opts:['Забони барномасозӣ','Забони сохтор','База данных','Дизайн'],c:1,ex:'HTML = HyperText Markup Language!'},
-    {q:'Кадом тег параграф?',opts:['<div>','<span>','<p>','<br>'],c:2,ex:'<p> = paragraph!'},
-    {q:'Расм барои кадом тег?',opts:['<pic>','<photo>','<img>','<image>'],c:2,ex:'<img src="...">!'},
-    {q:'Сарлавҳаҳои HTML:',opts:['<title>','<h1>-<h6>','<p>','<div>'],c:1,ex:'h1 то h6!'},
-    {q:'HTML расшифровка:',opts:['HyperText Markup Language','High Tech Modern Lang','Home Tool Markup','HyperText Modern List'],c:0,ex:'HyperText Markup Language!'}
+    {q:'HTML чист? / Что такое HTML?',opts:['Забони барномасозӣ','Забони сохтор (Markup)','База данных','Дизайн'],c:1,ex:'HTML = HyperText Markup Language — забони сохтор!'},
+    {q:'Кадом тег параграф аст?',opts:['<div>','<span>','<p>','<section>'],c:2,ex:'<p> = paragraph — барои матн!'},
+    {q:'Расм барои кадом тег?',opts:['<picture>','<photo>','<img>','<image>'],c:2,ex:'<img src="..."> — барои расмҳо!'},
+    {q:'Сарлавҳаҳои HTML:',opts:['<title> то <head>','<h1> то <h6>','<p> то <div>','<a> то <img>'],c:1,ex:'h1 то h6 — сарлавҳаҳо!'},
+    {q:'HTML расшифровка:',opts:['HyperText Markup Language','High Tech Modern Language','Home Tool Markup','HyperText Modern List'],c:0,ex:'HyperText Markup Language!'}
    ]},
   {id:'css',title:'CSS',icon:'🎨',color:'cc',desc:'Ранг, андоза, зебоии сайт',
    lessons:[
     {id:'c1',title:'CSS чист?',sub:'Selector, property, value',
-     content:'<strong>CSS</strong> — Cascading Style Sheets — ороиши сайт.',
-     code:'h1 {\n  color: #7c3aed;\n  font-size: 32px;\n}',
-     tip:'selector { property: value; }'},
-    {id:'c2',title:'Ранг ва шрифт',sub:'color, font-size',
-     content:'Ранги матн ва андозаи шрифтро иваз кардан осон аст!',
-     code:'p {\n  color: #34d399;\n  font-size: 18px;\n  font-weight: bold;\n}',
-     tip:'color барои матн, background барои замина!'}
+     content:'<strong>CSS</strong> — Cascading Style Sheets.<br>HTML сохтор медиҳад, CSS онро ЗЕБО мекунад! 🎨',
+     code:'/* Selector { property: value; } */\n\nh1 {\n  color: #6c5ce7;\n  font-size: 32px;\n  font-weight: bold;\n}\n\np {\n  color: #b2bec3;\n  line-height: 1.6;\n}',
+     tip:'selector { property: value; } — сохтори CSS!'},
+    {id:'c2',title:'Flexbox',sub:'display:flex, justify-content, align-items',
+     content:'Flexbox — қудратмандтарин усули ҷойгиркунӣ дар CSS!',
+     code:'.container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 16px;\n}\n\n.item {\n  flex: 1;\n  padding: 16px;\n}',
+     tip:'display:flex — контейнерро flexbox мекунад!'}
    ],
    quiz:[
-    {q:'CSS барои чист?',opts:['Сохтор','Ороиш','Барномасозӣ','Маълумот'],c:1,ex:'CSS = Cascading Style Sheets!'},
-    {q:'Ранги матн:',opts:['background','font-size','color','border'],c:2,ex:'color: red;'},
+    {q:'CSS барои чист?',opts:['Сохтор / Структура','Ороиш / Стили','Барномасозӣ / Программирование','Маълумот / Данные'],c:1,ex:'CSS = Cascading Style Sheets — ороиш!'},
+    {q:'Ранги матн:',opts:['background-color','font-size','color','border'],c:2,ex:'color: red; — ранги матн!'},
     {q:'Андозаи шрифт:',opts:['text-size','font-size','size','font'],c:1,ex:'font-size: 16px;'},
-    {q:'CSS сохтор:',opts:['tag { }','tag: value','tag = value','tag > value'],c:0,ex:'selector { property: value; }'},
-    {q:'Ранги замина:',opts:['color','font','background','border'],c:2,ex:'background: blue;'}
+    {q:'Flexbox оғоз:',opts:['display: block','display: flex','display: grid','display: inline'],c:1,ex:'display: flex; — Flexbox!'},
+    {q:'Рангбанд:',opts:['color','font','background-color','border'],c:2,ex:'background-color: blue; — рангбанди замина!'}
    ]},
   {id:'python',title:'Python',icon:'🐍',color:'cp',desc:'Барномасозии умумӣ ва бэкэнд',
    lessons:[
-    {id:'p1',title:'Python чист?',sub:'Print, variables',
-     content:'<strong>Python</strong> — маъмултарин забони барномасозӣ! Содда ва пурқувват 💪',
-     code:"print('Салом Ҷаҳон!')\nnom = 'Умар'\nyosh = 25\nprint(f'Ман {nom}, {yosh} сола')",
-     tip:'# — тавзеҳот дар Python!'},
+    {id:'p1',title:'Python чист?',sub:'Print, variables, types',
+     content:'<strong>Python</strong> — маъмултарин забони барномасозӣ! Содда, хонданбоп ва пурқувват 💪<br><br>Истифода: AI, веб, маълумот, бозӣ...',
+     code:"# Чопи матн\nprint('Салом Ҷаҳон!')\n\n# Тағйирёбандаҳо\nnom = 'Умар'\nyosh = 25\nbалл = 9.8\n\nprint(f'Ман {nom}, {yosh} сола, балл: {балл}')",
+     tip:'# — тавзеҳот дар Python! f-string барои матни динамикӣ!'},
     {id:'p2',title:'Шартҳо',sub:'if, elif, else',
-     content:'Шарт санҷидан дар Python содда аст!',
-     code:"xol = 85\nif xol >= 90:\n    print('Аъло!')\nelif xol >= 70:\n    print('Хуб!')\nelse:\n    print('Такрор кун')",
-     tip:'Python — бозиф (индент) муҳим аст!'},
+     content:'Шарт санҷидан — асоси ҳар барнома!',
+     code:"xol = 85\n\nif xol >= 90:\n    print('⭐ Аъло!')\nelif xol >= 70:\n    print('👍 Хуб!')\nelif xol >= 50:\n    print('😐 Қонеъбахш')\nelse:\n    print('📚 Такрор кун!')",
+     tip:'Python — бозиф (4 фосила) муҳим аст!'},
     {id:'p3',title:'Сиклҳо',sub:'for, while, range',
-     content:'Такрорхонӣ — яке аз асосҳои барномасозӣ!',
-     code:"for i in range(5):\n    print(f'{i}: Салом!')\n\n# while\nx = 0\nwhile x < 3:\n    print(x)\n    x += 1",
-     tip:'range(5) — аз 0 то 4!'}
+     content:'Сикл — барои такрор кардани амалиёт!',
+     code:"# for цикл\nfor i in range(5):\n    print(f'{i+1}: Салом!')\n\n# while цикл\nсон = 10\nwhile сон > 0:\n    print(сон)\n    сон -= 1\nprint('Тамом!')",
+     tip:'range(5) — аз 0 то 4 (5 элемент)!'}
    ],
    quiz:[
-    {q:'Чопи матн дар Python:',opts:['console.log()','echo()','print()','printf()'],c:2,ex:"print('матн')"},
-    {q:'Тавзеҳот дар Python:',opts:['// тавзеҳ','/* */','# тавзеҳ','-- тавзеҳ'],c:2,ex:'# ин тавзеҳот!'},
-    {q:'Шарт дар Python:',opts:['if (x):','if x:','when x:','case x:'],c:1,ex:'if шарт: (бе қавс!)'},
-    {q:'Цикл дар Python:',opts:['for i in range(5):','for(i=0;i<5;i++)','foreach i:','loop 5:'],c:0,ex:'for i in range(5):'},
+    {q:'Чопи матн дар Python:',opts:['console.log()','echo()','print()','printf()'],c:2,ex:"print('матн') — чопи матн!"},
+    {q:'Тавзеҳот дар Python:',opts:['// тавзеҳ','/* тавзеҳ */','# тавзеҳ','-- тавзеҳ'],c:2,ex:'# ин тавзеҳот аст!'},
+    {q:'Шарт:',opts:['if (x):','if x:','when x:','case x:'],c:1,ex:'if шарт: (бе қавс дар Python!)'},
+    {q:'Цикл range(5):',opts:['0,1,2,3,4,5','1,2,3,4,5','0,1,2,3,4','1,2,3,4'],c:2,ex:'range(5) → 0,1,2,3,4 (5 рақам, аз 0)'},
     {q:'Python кӣ сохт?',opts:['Guido van Rossum','Bill Gates','Linus Torvalds','Dennis Ritchie'],c:0,ex:'Guido van Rossum — 1991!'}
    ]}
 ];
 
-const APASS = 'umar2024'; // ← Паролро иваз кунед!
-let U = null, CC = null, QS = {qs:[],i:0,sc:0,cid:''};
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let U = null, CC = null;
+let QS = {qs:[],i:0,xp:0,cid:''};
+let timerInterval = null;
+let chatRef = null;
+let gameRef = null;
 
-// ══════════════════════════
-// STORAGE FUNCTIONS
-// ══════════════════════════
-function getCourses()    { return lsGet('ca_courses') || JSON.parse(JSON.stringify(DEF)); }
-function saveCourses(c)  { lsSet('ca_courses', c); }
-function getUsers()      { return lsGet('ca_users') || {}; }
-function saveUsers(u)    { lsSet('ca_users', u); }
-function getProg()       { if (!U) return {}; return lsGet('ca_p_'+U.id) || {}; }
-function saveProg(p)     { if (!U) return; lsSet('ca_p_'+U.id, p); }
-function getRatings()    { return lsGet('ca_ratings') || []; }
-function saveRating(name, score) {
-  let l = getRatings();
-  l = l.filter(r => r.name !== name);
-  l.push({ name, score, date: new Date().toLocaleDateString('ru') });
-  l.sort((a,b) => b.score - a.score);
-  lsSet('ca_ratings', l.slice(0,100));
+// ════════════════════════════════════════════
+// FIREBASE DB HELPERS
+// ════════════════════════════════════════════
+async function getCourses() {
+  try {
+    const snap = await db.ref('courses').once('value');
+    if (snap.exists()) return Object.values(snap.val());
+    await db.ref('courses').set(Object.fromEntries(DEF_COURSES.map(c=>[c.id,c])));
+    return DEF_COURSES;
+  } catch { return DEF_COURSES; }
 }
 
-// ══════════════════════════
-// ADMIN MODAL
-// ══════════════════════════
-function openAdminModal() {
-  document.getElementById('adminModal').classList.add('on');
-  document.getElementById('aPI').value = '';
-  document.getElementById('aErr').style.display = 'none';
-  setTimeout(() => document.getElementById('aPI').focus(), 100);
+async function saveCourse(c) {
+  try { await db.ref('courses/'+c.id).set(c); } catch(e){console.error(e);}
 }
 
-function closeAdminModal() {
-  document.getElementById('adminModal').classList.remove('on');
+async function getProgress() {
+  if (!U || U.id==='demo') return {};
+  try {
+    const snap = await db.ref('progress/'+U.id).once('value');
+    return snap.exists() ? snap.val() : {};
+  } catch { return {}; }
 }
+
+async function saveProgress(p) {
+  if (!U || U.id==='demo') return;
+  try { await db.ref('progress/'+U.id).set(p); } catch(e){console.error(e);}
+}
+
+async function getXP() {
+  if (!U || U.id==='demo') return 0;
+  try {
+    const snap = await db.ref('users/'+U.id+'/xp').once('value');
+    return snap.exists() ? snap.val() : 0;
+  } catch { return 0; }
+}
+
+async function addXP(amount) {
+  if (!U || U.id==='demo') return;
+  try {
+    const current = await getXP();
+    await db.ref('users/'+U.id+'/xp').set(current + amount);
+    await db.ref('ratings/'+U.id).set({
+      name: U.name,
+      xp: current + amount,
+      date: new Date().toLocaleDateString('ru'),
+      uid: U.id
+    });
+    updateXPDisplay(current + amount);
+  } catch(e){console.error(e);}
+}
+
+async function getRatings() {
+  try {
+    const snap = await db.ref('ratings').orderByChild('xp').limitToLast(50).once('value');
+    if (!snap.exists()) return [];
+    const list = [];
+    snap.forEach(c => list.push(c.val()));
+    return list.sort((a,b)=>b.xp-a.xp);
+  } catch { return []; }
+}
+
+function updateXPDisplay(xp) {
+  const level = Math.floor(xp / 100) + 1;
+  const progress = xp % 100;
+  if (document.getElementById('navXP')) document.getElementById('navXP').textContent = xp+' XP';
+  if (document.getElementById('hXP')) document.getElementById('hXP').textContent = xp;
+  if (document.getElementById('pXP')) document.getElementById('pXP').textContent = xp;
+  if (document.getElementById('hLevel')) document.getElementById('hLevel').textContent = level;
+  if (document.getElementById('hXPNext')) document.getElementById('hXPNext').textContent = `${xp} / ${level*100} XP`;
+  if (document.getElementById('hXPBar')) document.getElementById('hXPBar').style.width = progress+'%';
+  if (document.getElementById('pLevelBadge')) document.getElementById('pLevelBadge').textContent = `🏅 Сатҳи ${level}`;
+}
+
+// ════════════════════════════════════════════
+// CLOCK
+// ════════════════════════════════════════════
+function startClock() {
+  function tick() {
+    const now = new Date();
+    const h=String(now.getHours()).padStart(2,'0');
+    const m=String(now.getMinutes()).padStart(2,'0');
+    const s=String(now.getSeconds()).padStart(2,'0');
+    const day = DAYS_TJ[now.getDay()];
+    const date = now.getDate()+' '+MONTHS_TJ[now.getMonth()];
+    const lesson = SCHEDULE[now.getDay()] || 'HTML';
+    if(document.getElementById('clockTime')) document.getElementById('clockTime').textContent = `${h}:${m}:${s}`;
+    if(document.getElementById('clockDate')) document.getElementById('clockDate').textContent = `${day}, ${date}`;
+    if(document.getElementById('clockLesson')) document.getElementById('clockLesson').textContent = `📚 Имрӯзги мавзӯъ / Сегодня: ${lesson}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ════════════════════════════════════════════
+// XP ANIMATION
+// ════════════════════════════════════════════
+function showXPPopup(amount=10) {
+  const p = document.getElementById('xpPopup');
+  p.textContent = `+${amount} XP ⚡`;
+  p.className = 'xp-popup show';
+  setTimeout(()=>{ p.classList.add('hide'); setTimeout(()=>p.className='xp-popup',400); }, 1200);
+}
+
+// ════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('on');
+  if(id==='adminModal'){
+    document.getElementById('aPI').value='';
+    document.getElementById('aErr').style.display='none';
+    setTimeout(()=>document.getElementById('aPI').focus(),150);
+  }
+}
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+document.getElementById('aPI').addEventListener('keydown',e=>{ if(e.key==='Enter') checkAdmin(); });
 
 function checkAdmin() {
   const p = document.getElementById('aPI').value;
-  if (p === APASS) {
-    closeAdminModal();
-    if (!U) U = { id:'admin', name:'Admin', pass:'' };
+  if (p === ADMIN_PASS_LOCAL) {
+    closeModal('adminModal');
+    // Агар корбар дохил нашудааст — admin object месозем
+    if (!U) U = {id:'admin', name:'Admin', email: ADMIN_EMAIL};
     go('sAdmin');
-    aTab('aStat', 0);
+    aTab('aStat',0);
   } else {
-    document.getElementById('aErr').style.display = 'block';
-    document.getElementById('aPI').value = '';
+    document.getElementById('aErr').style.display='block';
+    document.getElementById('aPI').value='';
     document.getElementById('aPI').focus();
   }
 }
 
-// Enter тугмасини Admin modal учун
-document.getElementById('aPI').addEventListener('keydown', e => {
-  if (e.key === 'Enter') checkAdmin();
-});
-
-// ══════════════════════════
+// ════════════════════════════════════════════
 // AUTH
-// ══════════════════════════
+// ════════════════════════════════════════════
 function authTab(m, el) {
-  document.getElementById('fL').style.display = m==='login' ? 'block' : 'none';
-  document.getElementById('fR').style.display = m==='reg' ? 'block' : 'none';
-  document.querySelectorAll('#sAuth .tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('fL').style.display = m==='login'?'block':'none';
+  document.getElementById('fR').style.display = m==='reg'?'block':'none';
+  document.querySelectorAll('#sAuth .tab').forEach(t=>t.classList.remove('on'));
   el.classList.add('on');
 }
 
-function doLogin() {
-  const n = document.getElementById('lN').value.trim();
-  const p = document.getElementById('lP').value;
-  if (!n||!p) { alert('Ном ва паролро нависед!'); return; }
-  const us = getUsers();
-  const u = Object.values(us).find(u => u.name.toLowerCase()===n.toLowerCase() && u.pass===p);
-  if (!u) { alert('❌ Ном ё парол нодуруст!'); return; }
-  U = u; enterApp();
+function showErr(id,msg){ const e=document.getElementById(id); e.style.display='block'; e.textContent=msg; }
+function hideErr(id){ document.getElementById(id).style.display='none'; }
+
+async function doLogin() {
+  const n=document.getElementById('lN').value.trim();
+  const p=document.getElementById('lP').value;
+  hideErr('lErr');
+  if(!n||!p){ showErr('lErr','Ном ва паролро нависед!'); return; }
+  const btn=document.getElementById('lBtn');
+  btn.disabled=true; btn.textContent='⏳ Пайваст...';
+  try {
+    const email = n.toLowerCase().replace(/\s+/g,'_')+'@codeacademy.tj';
+    const cred = await auth.signInWithEmailAndPassword(email,p);
+    const snap = await db.ref('users/'+cred.user.uid).once('value');
+    U = snap.exists() ? snap.val() : {id:cred.user.uid,name:n};
+    await enterApp();
+  } catch { showErr('lErr','❌ Ном ё парол нодуруст!'); }
+  btn.disabled=false; btn.textContent='→ Дароман / Войти';
 }
 
-function doReg() {
-  const n = document.getElementById('rN').value.trim();
-  const p = document.getElementById('rP').value;
-  const p2= document.getElementById('rP2').value;
-  if (!n||!p) { alert('Ҳамаро пур кунед!'); return; }
-  if (p!==p2) { alert('Паролҳо якхел нестанд!'); return; }
-  const us = getUsers();
-  if (Object.values(us).find(u => u.name.toLowerCase()===n.toLowerCase())) { alert('❌ Ин ном банд аст!'); return; }
-  const id = 'u'+Date.now();
-  us[id] = { id, name:n, pass:p, joined: new Date().toLocaleDateString('ru') };
-  saveUsers(us);
-  U = us[id]; enterApp();
+async function doReg() {
+  const n=document.getElementById('rN').value.trim();
+  const p=document.getElementById('rP').value;
+  const p2=document.getElementById('rP2').value;
+  hideErr('rErr');
+  if(!n||!p){ showErr('rErr','Ҳамаро пур кунед!'); return; }
+  if(p.length<6){ showErr('rErr','Парол камаш 6 аломат!'); return; }
+  if(p!==p2){ showErr('rErr','Паролҳо якхел нестанд!'); return; }
+  const btn=document.getElementById('rBtn');
+  btn.disabled=true; btn.textContent='⏳ Сабтном...';
+  try {
+    const email = n.toLowerCase().replace(/\s+/g,'_')+'@codeacademy.tj';
+    const cred = await auth.createUserWithEmailAndPassword(email,p);
+    const ud = {id:cred.user.uid, name:n, email, joined:new Date().toLocaleDateString('ru'), xp:0};
+    await db.ref('users/'+cred.user.uid).set(ud);
+    U = ud;
+    await enterApp();
+  } catch(e) {
+    if(e.code==='auth/email-already-in-use') showErr('rErr','❌ Ин ном банд аст! Дароман кунед.');
+    else showErr('rErr','❌ Хато: '+e.message);
+  }
+  btn.disabled=false; btn.textContent='✓ Сабтном';
 }
 
-function demoIn() { U = { id:'demo', name:'Меҳмон', pass:'' }; enterApp(); }
-function doLogout() { U = null; go('sAuth'); }
+async function loginWithGoogle() {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await auth.signInWithPopup(provider);
+    const fbUser = result.user;
 
-function enterApp() {
-  renderHome();
+    // Маълумоти корбарро Firebase-да нигоҳ медорем
+    const snap = await db.ref('users/'+fbUser.uid).once('value');
+    if (!snap.exists()) {
+      // Бори аввал — нав сабтном мекунем
+      const ud = {
+        id: fbUser.uid,
+        name: fbUser.displayName || fbUser.email.split('@')[0],
+        email: fbUser.email,
+        photo: fbUser.photoURL || '',
+        joined: new Date().toLocaleDateString('ru'),
+        xp: 0
+      };
+      await db.ref('users/'+fbUser.uid).set(ud);
+      U = ud;
+    } else {
+      U = snap.val();
+    }
+
+    const isAdmin = fbUser.email === ADMIN_EMAIL;
+    const xp = await getXP();
+    updateXPDisplay(xp);
+    await renderHome();
+    setupChat();
+    setupGameListener();
+    showAdminBtn(isAdmin);
+    showLoader(false);
+    go('sHome');
+  } catch(e) {
+    console.error(e);
+    // Toast хатогӣ
+    const toast = document.createElement('div');
+    toast.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(225,112,85,0.95);color:white;padding:10px 20px;border-radius:50px;font-size:12px;z-index:999;font-family:Space Mono,monospace;white-space:nowrap;';
+    toast.textContent='❌ Хато: ' + (e.message||'Google ворид нашуд');
+    document.body.appendChild(toast);
+    setTimeout(()=>toast.remove(), 3000);
+  }
+}
+  U = {id:'demo',name:'Меҳмон',xp:0};
+  await enterApp();
+}
+
+async function doLogout() {
+  try { await auth.signOut(); } catch {}
+  if(chatRef) chatRef.off();
+  if(gameRef) gameRef.off();
+  U=null; go('sAuth');
+}
+
+async function enterApp() {
+  showLoader(true);
+  const xp = await getXP();
+  updateXPDisplay(xp);
+  await renderHome();
+  setupChat();
+  setupGameListener();
+  const isAdmin = U && U.email === ADMIN_EMAIL;
+  showAdminBtn(isAdmin);
+  showLoader(false);
   go('sHome');
 }
 
-// ══════════════════════════
+// ════════════════════════════════════════════
 // HOME
-// ══════════════════════════
-function renderHome() {
-  if (!U) return;
-  const cs = getCourses(), pg = getProg();
+// ════════════════════════════════════════════
+async function renderHome() {
+  if(!U) return;
+  const cs = await getCourses();
+  const pg = await getProgress();
   const ini = U.name.charAt(0).toUpperCase();
-  document.getElementById('navAv').textContent = ini;
-  document.getElementById('pAv').textContent = ini;
-  document.getElementById('pName').textContent = U.name;
-  document.getElementById('greet').textContent = `Хуш омадед, ${U.name.split(' ')[0]}! 👋`;
+  ['navAv','pAv'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).textContent=ini; });
+  ['pName'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).textContent=U.name; });
+  if(document.getElementById('greet')) document.getElementById('greet').textContent=`Хуш омадед, ${U.name.split(' ')[0]}! 👋`;
+  if(U.joined&&document.getElementById('pJoined')) document.getElementById('pJoined').textContent='Қайд: '+U.joined;
 
-  let td=0, ts=0, tc=0;
-  cs.forEach(c => {
+  let td=0,tc=0;
+  cs.forEach(c=>{
     const cp=pg[c.id]||{};
-    td += c.lessons.filter(l=>cp[l.id]).length;
-    ts += cp.qs||0;
-    if (c.lessons.length && c.lessons.every(l=>cp[l.id]) && cp.qd) tc++;
+    td+=c.lessons.filter(l=>cp[l.id]).length;
+    if(c.lessons.length&&c.lessons.every(l=>cp[l.id])&&cp.qd) tc++;
   });
-  ['hD','pD'].forEach(id=>document.getElementById(id).textContent=td);
-  ['hS','pS'].forEach(id=>document.getElementById(id).textContent=ts);
-  ['hC','pC'].forEach(id=>document.getElementById(id).textContent=tc);
+  ['hD','pD'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).textContent=td; });
+  ['hC','pC'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).textContent=tc; });
 
-  document.getElementById('cList').innerHTML = cs.map(c => {
+  // Course list
+  const cl = document.getElementById('cList');
+  if(cl) cl.innerHTML = cs.map(c=>{
     const cp=pg[c.id]||{};
     const done=c.lessons.filter(l=>cp[l.id]).length;
     const pct=c.lessons.length?Math.round(done/c.lessons.length*100):0;
     const isDone=pct===100&&cp.qd, isAct=done>0&&!isDone;
     const bdg=isDone?'<span class="chip cg">✅ Тамом</span>':isAct?'<span class="chip cp2">🟢 Давом</span>':'<span class="chip" style="background:rgba(255,255,255,0.05);color:var(--muted)">🔒 Оғоз</span>';
     return `<div class="ccard ${c.color}" onclick="openCourse('${c.id}')">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
-        <span style="font-size:24px">${c.icon}</span>${bdg}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:26px">${c.icon}</span>${bdg}
       </div>
       <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:2px">${c.title}</div>
       <div style="font-size:10px;color:var(--m2);margin-bottom:8px">${c.desc}</div>
-      <div class="pw"><div class="pf" style="width:${pct}%;background:${isDone?'var(--g2)':'var(--p2)'}"></div></div>
-      <div style="font-size:9px;color:var(--muted);margin-top:4px">${done}/${c.lessons.length} дарс • ${pct}%</div>
+      <div class="pw"><div class="pf" style="width:${pct}%;background:${isDone?'var(--green)':'var(--primary2)'}"></div></div>
+      <div style="font-size:9px;color:var(--muted);margin-top:4px">${done}/${c.lessons.length} дарс • ${pct}% • ${(cp.quizXP||0)} XP</div>
     </div>`;
   }).join('');
 
-  document.getElementById('pProg').innerHTML = cs.map(c => {
+  // Profile progress
+  const pp = document.getElementById('pProg');
+  if(pp) pp.innerHTML = cs.map(c=>{
     const cp=pg[c.id]||{}, done=c.lessons.filter(l=>cp[l.id]).length;
     const pct=c.lessons.length?Math.round(done/c.lessons.length*100):0;
     return `<div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px">
         <span>${c.icon} ${c.title}</span><span style="color:var(--muted)">${pct}%</span>
       </div>
-      <div class="pw"><div class="pf" style="width:${pct}%;background:var(--p2)"></div></div>
+      <div class="pw"><div class="pf" style="width:${pct}%;background:var(--primary2)"></div></div>
     </div>`;
   }).join('');
+
+  // Profile certs
+  const pc = document.getElementById('pCerts');
+  if(pc) {
+    const earned = cs.filter(c=>{const cp=pg[c.id]||{}; return c.lessons.length&&c.lessons.every(l=>cp[l.id])&&cp.qd;});
+    pc.innerHTML = earned.length ? earned.map(c=>`
+      <div class="certbox">
+        <div style="font-size:36px;margin-bottom:8px">${c.icon}</div>
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:4px">Сертификат / Сертификат</div>
+        <div style="font-size:10px;color:var(--m2);margin-bottom:8px">${c.title} — coder._tj</div>
+        <div style="font-size:14px;color:var(--primary2);font-weight:700;margin-bottom:10px">${U.name}</div>
+        <span class="chip cg">✅ Тасдиқ / Подтверждено</span>
+      </div>`).join('') : '<div class="empty">Ҳанӯз сертификат нест<br>Курсро тамом кунед!</div>';
+  }
 }
 
-// ══════════════════════════
+// ════════════════════════════════════════════
 // COURSE
-// ══════════════════════════
-function openCourse(cid) {
-  const cs=getCourses(); CC=cs.find(c=>c.id===cid);
-  const pg=getProg(), cp=pg[cid]||{};
+// ════════════════════════════════════════════
+async function openCourse(cid) {
+  showLoader(true);
+  const cs = await getCourses(); CC = cs.find(c=>c.id===cid);
+  const pg = await getProgress(); const cp = pg[cid]||{};
+  showLoader(false);
+
   document.getElementById('cHead').innerHTML=`
-    <div class="card" style="background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(16,185,129,0.04))">
-      <div style="font-size:28px;margin-bottom:6px">${CC.icon}</div>
+    <div class="card card-grad">
+      <div style="font-size:32px;margin-bottom:8px">${CC.icon}</div>
       <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
-        background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${CC.title}</div>
-      <div style="font-size:11px;color:var(--m2);margin-bottom:10px">${CC.desc}</div>
+        background:linear-gradient(135deg,#fff,var(--primary2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${CC.title}</div>
+      <div style="font-size:11px;color:var(--m2);margin-bottom:12px">${CC.desc}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <span class="chip cp2">${CC.lessons.length} дарс</span>
         <span class="chip cg">Ройгон</span>
-        <span class="chip cy">${CC.quiz.length} савол</span>
+        <span class="chip cy">${CC.quiz.length} тест • ${CC.quiz.length*10} XP</span>
       </div>
     </div>`;
+
+  // Дарсҳо: танҳо агар дарси пешина тамом шуда бошад кушода мешавад
+  const allPrevDone = (idx) => {
+    if (idx === 0) return true; // Дарси аввал ҳамеша кушода
+    // Ҳамаи дарсҳои пеш бояд тамом шуда бошанд
+    for (let j = 0; j < idx; j++) {
+      if (!cp[CC.lessons[j].id]) return false;
+    }
+    return true;
+  };
+
   document.getElementById('lList').innerHTML=[
     ...CC.lessons.map((l,i)=>{
-      const done=cp[l.id], prev=i===0||cp[CC.lessons[i-1].id], lock=!prev&&!done;
-      const cls=done?'ld':!lock?'la':'ll', ic=done?'✅':!lock?'▶️':'🔒';
-      return `<div class="litem" onclick="${!lock?`openLesson('${cid}','${l.id}')`:``}">
+      const done=!!cp[l.id];
+      const unlocked=allPrevDone(i);
+      const lock=!unlocked&&!done;
+      const cls=done?'ld':unlocked?'la':'ll';
+      const ic=done?'✅':unlocked?'▶️':'🔒';
+      const clickFn=!lock?`openLesson('${cid}','${l.id}')`:`showLockMsg()`;
+      return `<div class="litem" onclick="${clickFn}">
         <div class="lnum ${cls}">${i+1}</div>
         <div style="flex:1"><div style="font-size:12px;font-weight:700;margin-bottom:1px">${l.title}</div>
         <div style="font-size:10px;color:var(--muted)">${l.sub}</div></div>
-        <div style="font-size:13px">${ic}</div>
+        <div style="font-size:14px">${ic}</div>
       </div>`;
     }),
-    `<div class="litem" onclick="startQuiz('${cid}')" style="border-color:rgba(245,158,11,0.25);background:rgba(245,158,11,0.03)">
-      <div class="lnum" style="background:rgba(245,158,11,0.12);color:var(--yellow)">📝</div>
-      <div style="flex:1"><div style="font-size:12px;font-weight:700">Имтиҳон</div>
-      <div style="font-size:10px;color:var(--muted)">${CC.quiz.length} савол</div></div>
-      <div style="font-size:13px">${cp.qd?'✅':'▶️'}</div>
-    </div>`
+    // Тест танҳо агар ҳамаи дарсҳо тамом шуда бошанд
+    (() => {
+      const allDone = CC.lessons.length > 0 && CC.lessons.every(l=>cp[l.id]);
+      return `<div class="litem" onclick="${allDone?`startQuiz('${cid}')`:`showLockMsg()`}" style="border-color:rgba(253,203,110,${allDone?'0.3':'0.1'});background:rgba(253,203,110,0.03)">
+        <div class="lnum" style="background:rgba(253,203,110,0.12);color:${allDone?'var(--yellow)':'var(--muted)'}">📝</div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:${allDone?'var(--text)':'var(--muted)'}">Тест / Тестирование</div>
+          <div style="font-size:10px;color:var(--muted)">${allDone?`${CC.quiz.length} савол • +${CC.quiz.length*10} XP`:'Аввал ҳамаи дарсҳоро тамом кунед!'}</div>
+        </div>
+        <div style="font-size:14px">${cp.qd?'✅':allDone?'▶️':'🔒'}</div>
+      </div>`;
+    })()
   ].join('');
   go('sCourse');
 }
 
-// ══════════════════════════
+// ════════════════════════════════════════════
 // LESSON
-// ══════════════════════════
-function openLesson(cid, lid) {
-  const cs=getCourses(); CC=cs.find(c=>c.id===cid);
+// ════════════════════════════════════════════
+async function openLesson(cid,lid) {
+  const cs=await getCourses(); CC=cs.find(c=>c.id===cid);
   const l=CC.lessons.find(x=>x.id===lid);
   document.getElementById('lView').innerHTML=`
-    <div style="display:flex;align-items:center;gap:9px;margin-bottom:13px">
-      <span style="font-size:22px">${CC.icon}</span>
-      <div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700">${l.title}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <span style="font-size:24px">${CC.icon}</span>
+      <div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">${l.title}</div>
       <div style="font-size:10px;color:var(--muted)">${CC.title} • ${l.sub}</div></div>
     </div>
     <div class="card">
-      <div style="font-size:12px;line-height:1.8;color:var(--m2);margin-bottom:12px">${l.content}</div>
+      <div style="font-size:13px;line-height:1.8;color:var(--m2);margin-bottom:12px">${l.content}</div>
       <div class="code-block">
         <div class="chdr"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div>
-          <span style="font-size:10px;color:var(--muted);margin-left:7px">code</span></div>
+          <span style="font-size:10px;color:var(--muted);margin-left:8px">code.example</span></div>
         <div class="cbody">${l.code}</div>
       </div>
-      <div class="tip-box">💡 ${l.tip}</div>
+      <div class="tip-box">💡 <strong>Муҳим / Важно:</strong> ${l.tip}</div>
     </div>
-    <button class="btn btn-g" onclick="doneLesson('${cid}','${lid}')">✅ Дарсро тамом кардам</button>`;
+    <button class="btn btn-g" onclick="doneLesson('${cid}','${lid}')">✅ Тамом / Завершить (+10 XP)</button>`;
   go('sLesson');
 }
 
-function doneLesson(cid, lid) {
-  const pg=getProg();
-  if (!pg[cid]) pg[cid]={};
-  pg[cid][lid]=true;
-  saveProg(pg); renderHome();
-  alert('🎉 Офарин! Дарс тамом шуд!');
-  openCourse(cid);
+async function doneLesson(cid,lid) {
+  showLoader(true);
+  const pg=await getProgress();
+  if(!pg[cid]) pg[cid]={};
+  if(!pg[cid][lid]) {
+    pg[cid][lid]=true;
+    await saveProgress(pg);
+    await addXP(10);
+    showXPPopup(10);
+  }
+  await renderHome();
+  showLoader(false);
+  await openCourse(cid);
 }
 
-// ══════════════════════════
+// ════════════════════════════════════════════
 // QUIZ
-// ══════════════════════════
-function startQuiz(cid) {
-  const cs=getCourses(); CC=cs.find(c=>c.id===cid);
-  QS={qs:CC.quiz,i:0,sc:0,cid};
-  document.getElementById('qLbl').textContent=CC.title+' — Имтиҳон';
+// ════════════════════════════════════════════
+async function startQuiz(cid) {
+  const cs=await getCourses(); CC=cs.find(c=>c.id===cid);
+  QS={qs:CC.quiz,i:0,xp:0,cid};
+  document.getElementById('qLbl').textContent=CC.title+' — Тест';
   loadQ(); go('sQuiz');
 }
+
 function loadQ() {
   const q=QS.qs[QS.i];
   document.getElementById('qPF').style.width=(QS.i/QS.qs.length*100)+'%';
   document.getElementById('qNL').textContent=`${QS.i+1}/${QS.qs.length}`;
-  document.getElementById('qSL').textContent=`Хол: ${QS.sc}`;
+  document.getElementById('qSL').textContent=`XP: ${QS.xp}`;
   document.getElementById('qTE').textContent=q.q;
   const L=['А','Б','В','Г'];
   document.getElementById('qOs').innerHTML=q.opts.map((o,i)=>
-    `<div class="opt" onclick="qPick(${i})" id="qo${i}"><div class="ol">${L[i]}</div><span>${o}</span></div>`
+    `<div class="opt" onclick="qPick(${i})" id="qo${i}">
+      <div class="ol">${L[i]}</div><span>${o}</span>
+    </div>`
   ).join('');
-  const fb=document.getElementById('qFB'); fb.className='fb'; fb.textContent='';
-  const nb=document.getElementById('qNX'); nb.className='qnxt';
-  nb.textContent=QS.i===QS.qs.length-1?'🏁 Натиҷа!':`Савол ${QS.i+2} →`;
+  const nb=document.getElementById('qNX'); nb.style.display='none';
+  nb.textContent=QS.i===QS.qs.length-1?'🏁 Натиҷа / Результат':`Савол ${QS.i+2} →`;
 }
+
 function qPick(i) {
   const q=QS.qs[QS.i];
   document.querySelectorAll('.opt').forEach(o=>o.classList.add('off'));
   const ok=i===q.c;
-  document.getElementById('qo'+i).classList.add(ok?'ok':'no');
-  if (!ok) document.getElementById('qo'+q.c).classList.add('ok');
-  if (ok) QS.sc+=20;
-  const fb=document.getElementById('qFB');
-  fb.className=`fb on ${ok?'ok':'no'}`;
-  fb.textContent=(ok?'✅ Дуруст! — ':'❌ Нодуруст — ')+q.ex;
-  document.getElementById('qNX').classList.add('on');
-  document.getElementById('qSL').textContent=`Хол: ${QS.sc}`;
+  document.getElementById('qo'+i).classList.add(ok?'correct':'wrong');
+  if(!ok) document.getElementById('qo'+q.c).classList.add('correct');
+  if(ok) {
+    QS.xp+=10;
+    showXPPopup(10);
+  }
+  document.getElementById('qNX').style.display='block';
+  document.getElementById('qSL').textContent=`XP: ${QS.xp}`;
 }
-function qNext() { QS.i++; QS.i>=QS.qs.length ? finishQuiz() : loadQ(); }
 
-function finishQuiz() {
-  const pg=getProg();
-  if (!pg[QS.cid]) pg[QS.cid]={};
+async function qNext() { QS.i++; QS.i>=QS.qs.length ? await finishQuiz() : loadQ(); }
+
+async function finishQuiz() {
+  showLoader(true);
+  const pg=await getProgress();
+  if(!pg[QS.cid]) pg[QS.cid]={};
   pg[QS.cid].qd=true;
-  pg[QS.cid].qs=(pg[QS.cid].qs||0)+QS.sc;
-  saveProg(pg); saveRating(U.name, QS.sc); renderHome();
-  document.getElementById('qRS').textContent=QS.sc;
-  const m=QS.sc===100?['🏆 АЪЛО!','Беҳтарин!']:QS.sc>=80?['🌟 Хуб!','Хеле хуб!']:QS.sc>=60?['👍 Миёна','Такрор кунед!']:['📚 Бори дигар!','Дарсҳоро хонед!'];
+  pg[QS.cid].quizXP=(pg[QS.cid].quizXP||0)+QS.xp;
+  await saveProgress(pg);
+  if(QS.xp>0) await addXP(QS.xp);
+  await renderHome();
+  const rats=await getRatings();
+  showLoader(false);
+
+  document.getElementById('qRS').textContent=QS.xp;
+  const m=QS.xp>=QS.qs.length*10?['🏆 АЪЛО! / ОТЛИЧНО!','Ҳамаро дуруст ҷавоб додед!']:
+           QS.xp>=QS.qs.length*8?['🌟 Хуб! / Хорошо!','Хеле хуб — 1-2 хато!']:
+           QS.xp>=QS.qs.length*6?['👍 Миёна / Неплохо','Такрор кунед!']:['📚 Давом кунед!','Дарсҳоро аз нав хонед!'];
   document.getElementById('qRM').textContent=m[0];
   document.getElementById('qRSub').textContent=m[1];
-  const rats=getRatings(), md=['🥇','🥈','🥉'];
+  const md=['🥇','🥈','🥉'];
   document.getElementById('qRRat').innerHTML=rats.slice(0,8).map((r,i)=>`
-    <div class="ri ${r.name===U.name?'me':''}">
-      <div style="width:22px;text-align:center">${md[i]||(i+1)+'.'}</div>
-      <div style="flex:1;font-size:12px;font-weight:700">${r.name}${r.name===U.name?' 👈':''}</div>
-      <div style="font-family:'Syne';font-size:12px;font-weight:700;color:var(--g2)">${r.score} хол</div>
+    <div class="ri ${U&&r.name===U.name?'me':''}">
+      <div style="width:24px;text-align:center">${md[i]||(i+1)+'.'}</div>
+      <div style="flex:1;font-size:12px;font-weight:700">${r.name}${U&&r.name===U.name?' 👈':''}</div>
+      <div style="font-family:'Syne';font-size:12px;font-weight:700;color:var(--green)">${r.xp} XP</div>
     </div>`).join('')||'<div class="empty">Ҳанӯз касе нест!</div>';
   go('sQR');
 }
+
 function retake() { startQuiz(QS.cid); }
 
-// ══════════════════════════
+// ════════════════════════════════════════════
+// VIDEOS
+// ════════════════════════════════════════════
+async function renderVideos() {
+  try {
+    const snap = await db.ref('videos').once('value');
+    if(!snap.exists()){ document.getElementById('videoList').innerHTML='<div class="empty">Видео нест / Видео пока нет</div>'; return; }
+    const vids = [];
+    snap.forEach(c=>vids.push({...c.val(),key:c.key}));
+    document.getElementById('videoList').innerHTML=vids.map(v=>`
+      <div class="vid-card">
+        <iframe src="https://www.youtube.com/embed/${v.ytId}" allowfullscreen></iframe>
+        <div class="vid-info">
+          <div class="vid-title">${v.title}</div>
+          <div class="vid-sub">${v.desc||''}</div>
+        </div>
+      </div>`).join('');
+  } catch { document.getElementById('videoList').innerHTML='<div class="empty">Хато / Ошибка загрузки</div>'; }
+}
+
+// ════════════════════════════════════════════
 // RATING
-// ══════════════════════════
-function renderRating() {
-  const rats=getRatings(), md=['🥇','🥈','🥉'];
+// ════════════════════════════════════════════
+async function renderRating() {
+  showLoader(true);
+  const rats=await getRatings();
+  showLoader(false);
+  const md=['🥇','🥈','🥉'];
   document.getElementById('ratPage').innerHTML=rats.length
     ?rats.map((r,i)=>`
       <div class="ri ${U&&r.name===U.name?'me':''}">
-        <div style="width:22px;text-align:center">${md[i]||(i+1)+'.'}</div>
-        <div style="flex:1"><div style="font-size:12px;font-weight:700">${r.name}${U&&r.name===U.name?' 👈':''}</div>
-        <div style="font-size:9px;color:var(--muted)">${r.date||''}</div></div>
-        <div style="font-family:'Syne';font-size:12px;font-weight:700;color:var(--g2)">${r.score} хол</div>
+        <div style="width:24px;text-align:center">${md[i]||(i+1)+'.'}</div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700">${r.name}${U&&r.name===U.name?' 👈':''}</div>
+          <div style="font-size:9px;color:var(--muted)">${r.date||''}</div>
+        </div>
+        <div style="font-family:'Syne';font-size:12px;font-weight:700;color:var(--green)">${r.xp} XP</div>
       </div>`).join('')
-    :'<div class="empty">Ҳанӯз касе имтиҳон надодааст!<br>Аввалин шавед 🏆</div>';
+    :'<div class="empty">Ҳанӯз касе нест!<br>Аввалин шавед 🏆</div>';
 }
 
-// ══════════════════════════
-// CERTS
-// ══════════════════════════
-function renderCerts() {
-  const cs=getCourses(), pg=getProg();
-  const earned=cs.filter(c=>{const cp=pg[c.id]||{}; return c.lessons.length&&c.lessons.every(l=>cp[l.id])&&cp.qd;});
-  document.getElementById('certPage').innerHTML=earned.length
-    ?earned.map(c=>`
-      <div class="certbox">
-        <div style="font-size:40px;margin-bottom:10px">${c.icon}</div>
-        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:5px">Сертификат</div>
-        <div style="font-size:10px;color:var(--m2);margin-bottom:8px">${c.title} — CodeAcademy TJ</div>
-        <div style="font-size:16px;color:var(--p2);font-weight:700;margin-bottom:12px">${U.name}</div>
-        <span class="chip cg">✅ Тасдиқ шудааст</span>
-        <div style="font-size:9px;color:var(--muted);margin-top:8px">${new Date().toLocaleDateString('ru')}</div>
-      </div>`).join('')
-    :'<div class="empty"><div style="font-size:40px;margin-bottom:8px">🎓</div>Ҳанӯз сертификат нест!<br>Курсро тамом кунед</div>';
+// ════════════════════════════════════════════
+// TEAM GAME
+// ════════════════════════════════════════════
+function setupChat() {
+  if(chatRef) chatRef.off();
+  chatRef = db.ref('game/chat');
+  chatRef.limitToLast(50).on('value', snap=>{
+    const box = document.getElementById('chatBox');
+    if(!box) return;
+    if(!snap.exists()){ box.innerHTML=''; return; }
+    const msgs=[];
+    snap.forEach(c=>msgs.push(c.val()));
+    box.innerHTML=msgs.map(m=>`
+      <div class="chat-msg ${m.uid===U?.id?'me':m.uid==='system'?'system':''}">
+        <span class="who">${m.name}:</span>
+        <span class="txt">${m.text}</span>
+      </div>`).join('');
+    box.scrollTop=box.scrollHeight;
+  });
 }
 
-// ══════════════════════════
+function setupGameListener() {
+  if(gameRef) gameRef.off();
+  gameRef = db.ref('game/state');
+  gameRef.on('value', snap=>{
+    if(!snap.exists()) return;
+    const state = snap.val();
+    if(state.question) document.getElementById('gameQuestion').textContent = state.question;
+    if(state.status==='running') {
+      document.getElementById('gameStatus').textContent='▶️ Идора / Активна';
+      document.getElementById('onlineCount').textContent=`👥 ${state.online||0} онлайн`;
+    } else {
+      document.getElementById('gameStatus').textContent='⏸ Интизор / Ожидание';
+    }
+  });
+  // Mark online
+  if(U && U.id!=='demo') {
+    db.ref('game/state/online').transaction(v=>(v||0)+1);
+  }
+}
+
+function sendChat() {
+  const inp=document.getElementById('chatInp');
+  const text=inp.value.trim();
+  if(!text||!U) return;
+  db.ref('game/chat').push({
+    name:U.name, text, uid:U.id,
+    time:Date.now()
+  });
+  inp.value='';
+}
+
+document.getElementById('chatInp').addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat(); });
+
+// ════════════════════════════════════════════
 // ADMIN
-// ══════════════════════════
-function aTab(id, idx) {
+// ════════════════════════════════════════════
+function aTab(id,idx) {
   document.querySelectorAll('.asec').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   document.querySelectorAll('.atab')[idx].classList.add('on');
-  if (id==='aStat')     loadAStat();
-  if (id==='aStudents') loadAStudents();
-  if (id==='aLessons')  initAL();
-  if (id==='aQuiz')     initAQ();
-  if (id==='aCourses')  loadAC();
+  if(id==='aStat')     loadAStat();
+  if(id==='aStudents') loadAStudents();
+  if(id==='aLessons')  initAL();
+  if(id==='aQuiz')     initAQ();
+  if(id==='aVideos')   loadAVids();
+  if(id==='aCourses')  loadAC();
 }
 
-function loadAStat() {
-  const us=getUsers(), rats=getRatings(), ul=Object.values(us);
-  const avg=rats.length?Math.round(rats.reduce((s,r)=>s+r.score,0)/rats.length):0;
-  document.getElementById('stU').textContent=ul.length;
-  document.getElementById('stR').textContent=rats.length;
-  document.getElementById('stA').textContent=avg;
-  const md=['🥇','🥈','🥉'];
-  document.getElementById('aRatList').innerHTML=rats.slice(0,20).map((r,i)=>`
-    <div style="display:flex;align-items:center;gap:9px;padding:9px 12px;
-      background:rgba(255,255,255,0.02);border:1px solid var(--b);border-radius:9px;margin-bottom:6px">
-      <div style="width:22px;text-align:center">${md[i]||(i+1)+'.'}</div>
-      <div style="flex:1;font-size:12px;font-weight:700">${r.name}</div>
-      <span class="sbadge ${r.score===100?'s100':r.score>=80?'s80':r.score>=60?'s60':'slow'}">${r.score} хол</span>
-      <div style="font-size:9px;color:var(--muted)">${r.date||''}</div>
-    </div>`).join('')||'<div class="empty">Ҳанӯз имтиҳон нест</div>';
+async function loadAStat() {
+  try {
+    const usSnap = await db.ref('users').once('value');
+    const ratSnap = await db.ref('ratings').once('value');
+    const uCount = usSnap.exists() ? Object.keys(usSnap.val()).length : 0;
+    let rCount=0, totalXP=0;
+    if(ratSnap.exists()){ ratSnap.forEach(c=>{ rCount++; totalXP+=c.val().xp||0; }); }
+    const avg = rCount ? Math.round(totalXP/rCount) : 0;
+    document.getElementById('stU').textContent=uCount;
+    document.getElementById('stR').textContent=rCount;
+    document.getElementById('stA').textContent=avg;
+    const rats=await getRatings(), md=['🥇','🥈','🥉'];
+    document.getElementById('aRatList').innerHTML=rats.slice(0,20).map((r,i)=>`
+      <div style="display:flex;align-items:center;gap:9px;padding:9px 12px;
+        background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:9px;margin-bottom:6px">
+        <div style="width:22px;text-align:center">${md[i]||(i+1)+'.'}</div>
+        <div style="flex:1;font-size:12px;font-weight:700">${r.name}</div>
+        <span class="sbadge ${r.xp>=500?'s100':r.xp>=200?'s80':r.xp>=100?'s60':'slow'}">${r.xp} XP</span>
+        <div style="font-size:9px;color:var(--muted)">${r.date||''}</div>
+      </div>`).join('')||'<div class="empty">Ҳанӯз нест</div>';
+  } catch(e){console.error(e);}
 }
 
-function clearRatings() {
-  if (!confirm('Рейтингро тоза кунем?')) return;
-  lsDel('ca_ratings'); loadAStat(); alert('✅ Тоза шуд!');
+async function clearRatings() {
+  if(!confirm('Рейтингро тоза кунем?')) return;
+  await db.ref('ratings').remove(); loadAStat(); alert('✅ Тоза шуд!');
 }
 
-function loadAStudents() {
-  const ul=Object.values(getUsers());
-  document.getElementById('aStList').innerHTML=ul.length
-    ?ul.map(u=>`
+async function loadAStudents() {
+  try {
+    const snap=await db.ref('users').once('value');
+    if(!snap.exists()){ document.getElementById('aStList').innerHTML='<div class="empty">Ҳанӯз шогирд нест</div>'; return; }
+    const users=[];
+    snap.forEach(c=>{
+      const u = c.val();
+      // Демо ва adminро нишон надеҳ
+      if(u.id !== 'demo' && u.name !== 'Admin') users.push(u);
+    });
+    if(!users.length){ document.getElementById('aStList').innerHTML='<div class="empty">Ҳанӯз шогирд нест</div>'; return; }
+    document.getElementById('aStList').innerHTML=users.map(u=>`
       <div class="arow">
-        <div style="display:flex;align-items:center;gap:8px">
-          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--purple),var(--green));
-            display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white">${u.name.charAt(0).toUpperCase()}</div>
-          <div><div style="font-size:12px;font-weight:700">${u.name}</div>
-          <div style="font-size:9px;color:var(--muted)">${u.joined||'—'}</div></div>
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--blue));
+            display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white">${u.name.charAt(0).toUpperCase()}</div>
+          <div>
+            <div style="font-size:12px;font-weight:700">${u.name}</div>
+            <div style="font-size:9px;color:var(--muted)">📅 ${u.joined||'—'} &nbsp;•&nbsp; ⚡ ${u.xp||0} XP</div>
+          </div>
         </div>
         <button class="ic-btn ic-r" onclick="delUser('${u.id}')">🗑️</button>
-      </div>`).join('')
-    :'<div class="empty">Ҳанӯз касе сабтном накардааст</div>';
+      </div>`).join('');
+  } catch(e){ console.error(e); document.getElementById('aStList').innerHTML='<div class="empty">Хато / Ошибка</div>'; }
 }
 
-function delUser(id) {
-  if (!confirm('Корбарро нест кунем?')) return;
-  const us=getUsers(); delete us[id]; saveUsers(us); loadAStudents();
+async function delUser(uid) {
+  if(!confirm('Корбарро нест кунем?')) return;
+  await db.ref('users/'+uid).remove();
+  await db.ref('progress/'+uid).remove();
+  await db.ref('ratings/'+uid).remove();
+  loadAStudents();
+  alert('✅ Нест шуд!');
 }
 
-function initAL() {
-  const cs=getCourses(), s=document.getElementById('lCS');
-  s.innerHTML=cs.map(c=>`<option value="${c.id}">${c.icon} ${c.title}</option>`).join('');
+async function initAL() {
+  const cs=await getCourses();
+  document.getElementById('lCS').innerHTML=cs.map(c=>`<option value="${c.id}">${c.icon} ${c.title}</option>`).join('');
   renderAL();
 }
-function renderAL() {
-  const cs=getCourses(), cid=document.getElementById('lCS').value;
+
+async function renderAL() {
+  const cs=await getCourses(), cid=document.getElementById('lCS').value;
   const c=cs.find(x=>x.id===cid);
   document.getElementById('aLL').innerHTML=c&&c.lessons.length
     ?c.lessons.map((l,i)=>`
@@ -919,34 +1548,37 @@ function renderAL() {
       </div>`).join('')
     :'<div class="empty">Дарс нест</div>';
 }
-function addLesson() {
+
+async function addLesson() {
   const cid=document.getElementById('lCS').value;
   const t=document.getElementById('nLT').value.trim();
   const s=document.getElementById('nLS').value.trim();
   const c=document.getElementById('nLC').value.trim();
   const k=document.getElementById('nLK').value.trim();
   const tp=document.getElementById('nLTip').value.trim();
-  if (!t||!s||!c){alert('Сарлавҳа, тавсиф ва матнро пур кунед!');return;}
-  const cs=getCourses(), ci=cs.findIndex(x=>x.id===cid);
-  cs[ci].lessons.push({id:'l'+Date.now(),title:t,sub:s,content:c,code:k||'// мисол...',tip:tp||''});
-  saveCourses(cs); renderHome();
+  if(!t||!s||!c){ alert('Сарлавҳа, тавсиф ва матнро пур кунед!'); return; }
+  const cs=await getCourses(), ci=cs.findIndex(x=>x.id===cid);
+  cs[ci].lessons.push({id:'l'+Date.now(),title:t,sub:s,content:c,code:k||'// ...',tip:tp||''});
+  await saveCourse(cs[ci]);
   ['nLT','nLS','nLC','nLK','nLTip'].forEach(id=>document.getElementById(id).value='');
-  renderAL(); alert('✅ Дарс илова шуд!');
-}
-function delLesson(cid,lid) {
-  if (!confirm('Дарсро нест кунем?')) return;
-  const cs=getCourses(), ci=cs.findIndex(c=>c.id===cid);
-  cs[ci].lessons=cs[ci].lessons.filter(l=>l.id!==lid);
-  saveCourses(cs); renderHome(); renderAL();
+  renderAL(); renderHome(); alert('✅ Дарс илова шуд!');
 }
 
-function initAQ() {
-  const cs=getCourses(), s=document.getElementById('qCS');
-  s.innerHTML=cs.map(c=>`<option value="${c.id}">${c.icon} ${c.title}</option>`).join('');
+async function delLesson(cid,lid) {
+  if(!confirm('Дарсро нест кунем?')) return;
+  const cs=await getCourses(), ci=cs.findIndex(c=>c.id===cid);
+  cs[ci].lessons=cs[ci].lessons.filter(l=>l.id!==lid);
+  await saveCourse(cs[ci]); renderAL();
+}
+
+async function initAQ() {
+  const cs=await getCourses();
+  document.getElementById('qCS').innerHTML=cs.map(c=>`<option value="${c.id}">${c.icon} ${c.title}</option>`).join('');
   renderAQ();
 }
-function renderAQ() {
-  const cs=getCourses(), cid=document.getElementById('qCS').value;
+
+async function renderAQ() {
+  const cs=await getCourses(), cid=document.getElementById('qCS').value;
   const c=cs.find(x=>x.id===cid), L=['А','Б','В','Г'];
   document.getElementById('aQL').innerHTML=c&&c.quiz.length
     ?c.quiz.map((q,i)=>`
@@ -955,12 +1587,13 @@ function renderAQ() {
           <div style="font-size:12px;font-weight:700;flex:1">${i+1}. ${q.q}</div>
           <button class="ic-btn ic-r" onclick="delQ('${cid}',${i})">🗑️</button>
         </div>
-        ${q.opts.map((o,oi)=>`<div style="font-size:10px;color:${oi===q.c?'var(--g2)':'var(--muted)'};padding:1px 0">${L[oi]}) ${o}${oi===q.c?' ✅':''}</div>`).join('')}
-        <div style="font-size:9px;color:var(--muted);margin-top:4px">💡 ${q.ex}</div>
+        ${q.opts.map((o,oi)=>`<div style="font-size:10px;color:${oi===q.c?'var(--green)':'var(--muted)'};padding:1px 0">${L[oi]}) ${o}${oi===q.c?' ✅':''}</div>`).join('')}
+        <div style="font-size:9px;color:var(--muted);margin-top:4px">💡 ${q.ex} • +10 XP</div>
       </div>`).join('')
-    :'<div class="empty">Савол нест</div>';
+    :'<div class="empty">Тест нест</div>';
 }
-function addQ() {
+
+async function addQ() {
   const cid=document.getElementById('qCS').value;
   const q=document.getElementById('nQQ').value.trim();
   const a=document.getElementById('nQA').value.trim();
@@ -969,57 +1602,177 @@ function addQ() {
   const d=document.getElementById('nQD').value.trim();
   const ans=parseInt(document.getElementById('nQAns').value);
   const ex=document.getElementById('nQE').value.trim();
-  if (!q||!a||!b||!c||!d){alert('Ҳамаро пур кунед!');return;}
-  const cs=getCourses(), ci=cs.findIndex(x=>x.id===cid);
+  if(!q||!a||!b||!c||!d){ alert('Ҳамаро пур кунед!'); return; }
+  const cs=await getCourses(), ci=cs.findIndex(x=>x.id===cid);
   cs[ci].quiz.push({q,opts:[a,b,c,d],c:ans,ex:ex||''});
-  saveCourses(cs);
+  await saveCourse(cs[ci]);
   ['nQQ','nQA','nQB','nQC','nQD','nQE'].forEach(id=>document.getElementById(id).value='');
-  renderAQ(); alert('✅ Савол илова шуд!');
-}
-function delQ(cid,idx) {
-  if (!confirm('Саволро нест кунем?')) return;
-  const cs=getCourses(), ci=cs.findIndex(c=>c.id===cid);
-  cs[ci].quiz.splice(idx,1); saveCourses(cs); renderAQ();
+  renderAQ(); alert('✅ Тест илова шуд!');
 }
 
-function loadAC() {
-  const cs=getCourses();
+async function delQ(cid,idx) {
+  if(!confirm('Тестро нест кунем?')) return;
+  const cs=await getCourses(), ci=cs.findIndex(c=>c.id===cid);
+  cs[ci].quiz.splice(idx,1); await saveCourse(cs[ci]); renderAQ();
+}
+
+// VIDEOS ADMIN
+async function loadAVids() {
+  try {
+    const snap=await db.ref('videos').once('value');
+    if(!snap.exists()){ document.getElementById('aVL').innerHTML='<div class="empty">Видео нест</div>'; return; }
+    const vids=[];
+    snap.forEach(c=>vids.push({...c.val(),key:c.key}));
+    document.getElementById('aVL').innerHTML=vids.map(v=>`
+      <div class="arow">
+        <div><div style="font-size:12px;font-weight:700">${v.title}</div>
+        <div style="font-size:9px;color:var(--muted)">ID: ${v.ytId}</div></div>
+        <button class="ic-btn ic-r" onclick="delVideo('${v.key}')">🗑️</button>
+      </div>`).join('');
+  } catch(e){ console.error(e); }
+}
+
+async function addVideo() {
+  const t=document.getElementById('nVT').value.trim();
+  const ytId=document.getElementById('nVID').value.trim();
+  const d=document.getElementById('nVD').value.trim();
+  if(!t||!ytId){ alert('Сарлавҳа ва YouTube ID лозим!'); return; }
+  await db.ref('videos').push({title:t,ytId,desc:d,added:Date.now()});
+  ['nVT','nVID','nVD'].forEach(id=>document.getElementById(id).value='');
+  loadAVids(); alert('✅ Видео илова шуд!');
+}
+
+async function delVideo(key) {
+  if(!confirm('Видеро нест кунем?')) return;
+  await db.ref('videos/'+key).remove(); loadAVids();
+}
+
+// GAME ADMIN
+async function startGame() {
+  const q=document.getElementById('gameQ').value.trim();
+  if(!q){ alert('Саволро нависед!'); return; }
+  await db.ref('game/state').set({ question:q, status:'running', startTime:Date.now(), online:0 });
+  // Send system message
+  await db.ref('game/chat').push({ name:'🎮 Система', text:'🚀 Бозӣ оғоз шуд! Вақт: 60 сония', uid:'system', time:Date.now() });
+  // Timer
+  let sec=60;
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval=setInterval(async()=>{
+    sec--;
+    document.getElementById('timerNum').textContent=sec;
+    if(sec<=10) document.getElementById('timerCircle').classList.add('danger');
+    if(sec<=0){
+      clearInterval(timerInterval);
+      document.getElementById('timerCircle').classList.remove('danger');
+      document.getElementById('timerNum').textContent=60;
+      await db.ref('game/state/status').set('stopped');
+      await db.ref('game/chat').push({ name:'🔔 Система', text:'⏰ Вақт тамом шуд! / Время вышло!', uid:'system', time:Date.now() });
+      // Bell sound
+      try { new Audio('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3').play(); } catch{}
+      alert('⏰ Вақт тамом шуд! / Время вышло!');
+    }
+  },1000);
+  alert('▶️ Бозӣ оғоз шуд — 60 сония!');
+}
+
+async function stopGame() {
+  if(timerInterval) clearInterval(timerInterval);
+  document.getElementById('timerCircle').classList.remove('danger');
+  document.getElementById('timerNum').textContent=60;
+  await db.ref('game/state/status').set('stopped');
+  await db.ref('game/chat').push({ name:'🛑 Система', text:'Бозӣ қатъ шуд / Игра остановлена', uid:'system', time:Date.now() });
+}
+
+async function clearChat() {
+  if(!confirm('Чатро тоза кунем?')) return;
+  await db.ref('game/chat').remove(); alert('✅ Тоза шуд!');
+}
+
+// COURSES ADMIN
+async function loadAC() {
+  const cs=await getCourses();
   document.getElementById('aCL').innerHTML=cs.map(c=>`
     <div class="arow">
       <div><div style="font-size:13px;font-weight:700">${c.icon} ${c.title}</div>
-      <div style="font-size:9px;color:var(--muted)">${c.lessons.length} дарс • ${c.quiz.length} савол</div></div>
+      <div style="font-size:9px;color:var(--muted)">${c.lessons.length} дарс • ${c.quiz.length} тест</div></div>
       <button class="ic-btn ic-r" onclick="delCourse('${c.id}')">🗑️</button>
     </div>`).join('');
 }
-function addCourse() {
+
+async function addCourse() {
   const t=document.getElementById('nCT').value.trim();
   const d=document.getElementById('nCD').value.trim();
   const ic=document.getElementById('nCI').value.trim()||'📘';
-  if (!t){alert('Номро нависед!');return;}
-  const cs=getCourses();
-  cs.push({id:'c'+Date.now(),title:t,desc:d||t,icon:ic,color:'cn',lessons:[],quiz:[]});
-  saveCourses(cs); renderHome();
+  if(!t){ alert('Номро нависед!'); return; }
+  const id='c'+Date.now();
+  const nc={id,title:t,desc:d||t,icon:ic,color:'cn',lessons:[],quiz:[]};
+  await db.ref('courses/'+id).set(nc);
   ['nCT','nCD','nCI'].forEach(id=>document.getElementById(id).value='');
-  loadAC(); alert('✅ Курс илова шуд!');
-}
-function delCourse(cid) {
-  if (!confirm('Курсро нест кунем?')) return;
-  const cs=getCourses().filter(c=>c.id!==cid);
-  saveCourses(cs); renderHome(); loadAC();
+  loadAC(); renderHome(); alert('✅ Курс илова шуд!');
 }
 
-// ══════════════════════════
+async function delCourse(cid) {
+  if(!confirm('Курсро нест кунем?')) return;
+  await db.ref('courses/'+cid).remove(); loadAC(); renderHome();
+}
+
+// ════════════════════════════════════════════
 // NAVIGATION
-// ══════════════════════════
-function go(id) {
+// ════════════════════════════════════════════
+function showAdminBtn(isAdmin) {
+  const wrap = document.getElementById('adminBtnWrap');
+  if (wrap) wrap.style.display = isAdmin ? 'block' : 'none';
+}
+  const toast = document.createElement('div');
+  toast.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(225,112,85,0.9);color:white;padding:10px 20px;border-radius:50px;font-size:12px;z-index:999;font-family:Space Mono,monospace;white-space:nowrap;';
+  toast.textContent='🔒 Аввал дарси пешинаро тамом кунед!';
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(),2000);
+}
+
+function showLoader(show) {
+  document.getElementById('loader').style.display = show ? 'flex' : 'none';
+}
+
+async function go(id) {
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   window.scrollTo(0,0);
-  if (id==='sRating') renderRating();
-  if (id==='sCerts')  renderCerts();
+  if(id==='sRating') await renderRating();
+  if(id==='sVideos') await renderVideos();
 }
 
-go('sAuth');
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+startClock();
+
+auth.onAuthStateChanged(async(fbUser)=>{
+  if(fbUser) {
+    try {
+      const snap=await db.ref('users/'+fbUser.uid).once('value');
+      if(snap.exists()){
+        U=snap.val();
+        const isAdmin = fbUser.email === ADMIN_EMAIL;
+        const xp=await getXP();
+        updateXPDisplay(xp);
+        await renderHome();
+        setupChat();
+        setupGameListener();
+        showAdminBtn(isAdmin);
+        showLoader(false);
+        go('sHome');
+        return;
+      }
+    } catch(e){ console.error(e); }
+  }
+  showLoader(false);
+  go('sAuth');
+});
+
+// Firestore/Realtime DB Rules reminder:
+// Firebase Console > Realtime Database > Rules:
+// { "rules": { ".read": true, ".write": true } }
 </script>
 </body>
 </html>
